@@ -1,5 +1,5 @@
 {
-  "refreshedAt": "2026-11-16T02:33:09.291Z",
+  "refreshedAt": "2026-11-30T02:09:26.803Z",
   "dirs": {
     "~/.claude/agents": [],
     "~/.claude/skills": [
@@ -65,8 +65,11 @@
     ],
     "~/.claude/scheduled-tasks": [
       "biglobster-v41-pilot-review",
+      "bl-informe-noche",
+      "bl-lote-manana",
       "buzz-retro-diaria",
       "deploy-automation-plan-reminder",
+      "eval-modelos-gratuitos-dia14",
       "eval-modelos-gratuitos-dia3",
       "eval-modelos-gratuitos-dia7",
       "finview-learning-loops-check",
@@ -105,32 +108,7 @@
       "tools",
       "utils.py"
     ],
-    "~/fizz/agents": [
-      "diario.md",
-      "empresa.md",
-      "fizz.agent.json",
-      "fizz.latido.md",
-      "fizz.prompt.md",
-      "guionista.agent.json",
-      "guionista.latido.md",
-      "guionista.prompt.md",
-      "prospector.agent.json",
-      "prospector.latido.md",
-      "prospector.prompt.md",
-      "retirados",
-      "seodesk.agent.json",
-      "seodesk.latido.md",
-      "seodesk.prompt.md",
-      "socialbot-geo.md",
-      "socialbot-videos.md",
-      "socialbot.agent.json",
-      "socialbot.latido.md",
-      "socialbot.prompt.md",
-      "videodesk.agent.json",
-      "videodesk.latido.md",
-      "videodesk.prompt.md",
-      "youtube-posts.md"
-    ],
+    "~/fizz/agents": [],
     "FACTURAS": []
   },
   "zeabur": []

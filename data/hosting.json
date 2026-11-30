@@ -957,7 +957,9 @@
     "Cron cadence halved 2026-10-01 to fit the 180,000 vCPU-s/month free tier (measured ~268k vCPU-s)",
     "April 2026 incident: redeploying to a new service without replaying env vars gave a SQLite fallback and 'Invalid token'; replay env vars first",
     "Optional env names added 2026-10-15: FINVIEW_CREDENTIALS_KEY (Fernet key encrypting broker tokens; mounted from Secret Manager secret finview-credentials-key; empty closes the IBKR connection with 503) and FINVIEW_IBKR_FLEX_URL",
-    "Revisions are named finview-api-<short sha>-<build id> since 2026-10-17 so a retry of a failed commit gets its own revision"
+    "Revisions are named finview-api-<short sha>-<build id> since 2026-10-17 so a retry of a failed commit gets its own revision",
+    "2026-11-18/19: --execution-environment=gen1 pinned in cloudbuild.yaml (gen2 experiment showed no startup gain; a manual deploy had left gen2 in the service template)",
+    "2026-11-18: startup DDL runs once per revision (schema_stamp keyed on K_REVISION, FinView #386): cold start 6.3 -> 1.5 s of schema work; remaining ~13-18 s is Python imports inside the process"
    ],
    "status": "live",
    "links": [
@@ -970,7 +972,8 @@
     "gcloud run services list/describe (narrow format, no env)",
     "curl probe /api/health",
     "/Users/brais/VSCODE/FinView/docs/deployment.md",
-    "/Users/brais/.claude/projects/-Users-brais-VSCODE/memory/feedback_cloud_run_env_vars.md"
+    "/Users/brais/.claude/projects/-Users-brais-VSCODE/memory/feedback_cloud_run_env_vars.md",
+    "/Users/brais/VSCODE/memories/decisions/finview.md"
    ],
    "confidence": "verified"
   },
@@ -1005,7 +1008,8 @@
     "Fires on pushes touching backend/**, scripts/**, Dockerfile, pyproject.toml or cloudbuild.yaml",
     "cloudbuild.yaml: build, boot test on PORT=8080, candidate revision at 0% traffic, guard script, pause scheduler jobs, promote, readiness check, resume jobs; automatic rollback on failure",
     "Runs as service account github-actions-deployer; building in 'global' pushes images to Europe over the internet (EUR 2.13 egress in two weeks)",
-    "2026-10-17: candidate revision name now finview-api-$SHORT_SHA-$BUILD_ID; a failed candidate kept its commit's name and Cloud Run will not delete the latest created revision, so re-running the commit reported the old error (FinView #352)"
+    "2026-10-17: candidate revision name now finview-api-$SHORT_SHA-$BUILD_ID; a failed candidate kept its commit's name and Cloud Run will not delete the latest created revision, so re-running the commit reported the old error (FinView #352)",
+    "cloudbuild.yaml pins Cloud Run to --execution-environment=gen1 since 2026-11-19"
    ],
    "status": "live",
    "links": [
@@ -1017,7 +1021,8 @@
    "sources": [
     "gcloud builds triggers list",
     "/Users/brais/VSCODE/FinView/docs/deployment.md",
-    "/Users/brais/VSCODE/FinView/cloudbuild.yaml"
+    "/Users/brais/VSCODE/FinView/cloudbuild.yaml",
+    "/Users/brais/VSCODE/memories/decisions/finview.md"
    ],
    "confidence": "verified"
   },
@@ -1032,13 +1037,15 @@
     "Authenticated with an X-Cron-Key header matched against FINVIEW_CRON_SECRET; attempt-deadline 1800 s, no retries except options-agent-cycle (2 retries, 60-120 s backoff, since 2026-10-14)",
     "The Cloud Build rollout pauses the jobs before moving traffic and resumes them on exit; a failed promotion leaves them paused on purpose",
     "In-process APScheduler is a dev convenience and dies with min instances 0",
-    "ibkr-sync-daily added 2026-10-15; all jobs are in SCHEDULER_JOBS in cloudbuild.yaml, so a new job must exist (created paused) before the code is deployed or the rollout aborts"
+    "ibkr-sync-daily added 2026-10-15; all jobs are in SCHEDULER_JOBS in cloudbuild.yaml, so a new job must exist (created paused) before the code is deployed or the rollout aborts",
+    "Cadence since 2026-11-19: geo-intel-cycle at :03 hourly, geo-intel-audit at :03 every 4 h, options-agent-cycle hourly at :05 (see each job)"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "gcloud scheduler jobs list",
-    "/Users/brais/VSCODE/FinView/docs/deployment.md"
+    "/Users/brais/VSCODE/FinView/docs/deployment.md",
+    "/Users/brais/VSCODE/memories/decisions/finview.md"
    ],
    "confidence": "verified"
   },
@@ -1047,17 +1054,19 @@
    "label": "geo-intel-cycle",
    "kind": "cron-job",
    "parent": "gcp-cloud-scheduler",
-   "summary": "Cloud Scheduler job calling /api/geo/cron: hourly geopolitical ingest (halved from every 30 min on 2026-10-01).",
+   "summary": "Cloud Scheduler job calling /api/geo/cron: hourly geopolitical ingest at minute 3 (halved from every 30 min on 2026-10-01).",
    "details": [
-    "Schedule (UTC): 0 * * * *",
+    "Schedule (UTC): 3 * * * * since 2026-11-19 (was 0 * * * *): at :00 cold starts took 23-97 s (median ~45 s) vs 13-18 s at :03; 58/58 cron requests returned 200 over the following day (finview.md, 2026-11-20)",
     "State ENABLED on 2026-10-06 (gcloud)",
-    "Target /api/geo/cron on finview-api with X-Cron-Key authentication"
+    "Target /api/geo/cron on finview-api with X-Cron-Key authentication",
+    "Kept hourly on 2026-11-18: every 2 h would halve LLM answers and drop the 2 h GDELT bridge"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "gcloud scheduler jobs list --location=europe-west1",
-    "/Users/brais/VSCODE/FinView/docs/deployment.md"
+    "/Users/brais/VSCODE/FinView/docs/deployment.md",
+    "/Users/brais/VSCODE/memories/decisions/finview.md"
    ],
    "confidence": "verified"
   },
@@ -1066,18 +1075,20 @@
    "label": "options-agent-cycle",
    "kind": "cron-job",
    "parent": "gcp-cloud-scheduler",
-   "summary": "Cloud Scheduler job calling /api/options/agent/cron: options monitor every 30 min (minutes 5 and 35), EU and US market hours on weekdays.",
+   "summary": "Cloud Scheduler job calling /api/options/agent/cron: options monitor hourly at minute 5, EU and US market hours on weekdays.",
    "details": [
-    "Schedule (UTC): 5,35 7-22 * * 1-5 (since 2026-10-14; was */30)",
+    "Schedule (UTC): 5 7-22 * * 1-5 since 2026-11-18 (was 5,35 7-22 * * 1-5 since 2026-10-14; before */30): the agent was 60% of billed Cloud Run time (138 s per cycle) and the :35 tick woke Neon on its own",
     "State ENABLED on 2026-10-19 (gcloud)",
     "Target /api/options/agent/cron on finview-api with X-Cron-Key authentication",
-    "2 retries with 60-120 s backoff: at minute 0 the tick hit the single instance during the geo cycle and Cloud Run answered 429 three times in a month. The only job with retries (geo jobs keep none on purpose)"
+    "2 retries with 60-120 s backoff: at minute 0 the tick hit the single instance during the geo cycle and Cloud Run answered 429 three times in a month. The only job with retries (geo jobs keep none on purpose)",
+    "2026-11-18 follow-up (FinView #384): the 29 MB Eurex RDF is now cached per symbol and day instead of re-downloaded every cycle; backtest evaluate_pending left the options cycle (the nightly zonas cron is the only scheduled evaluator)"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "gcloud scheduler jobs list --location=europe-west1",
-    "/Users/brais/VSCODE/FinView/docs/deployment.md"
+    "/Users/brais/VSCODE/FinView/docs/deployment.md",
+    "/Users/brais/VSCODE/memories/decisions/finview.md"
    ],
    "confidence": "verified"
   },
@@ -1088,7 +1099,7 @@
    "parent": "gcp-cloud-scheduler",
    "summary": "Cloud Scheduler job calling /api/geo/audit: checkpoints and rule learning every 4 h.",
    "details": [
-    "Schedule (UTC): 0 */4 * * *",
+    "Schedule (UTC): 3 */4 * * * since 2026-11-19 (was 0 */4 * * *), moved off the top of the hour with the geo cycle",
     "State ENABLED on 2026-10-06 (gcloud)",
     "Target /api/geo/audit on finview-api with X-Cron-Key authentication"
    ],
@@ -1096,7 +1107,8 @@
    "links": [],
    "sources": [
     "gcloud scheduler jobs list --location=europe-west1",
-    "/Users/brais/VSCODE/FinView/docs/deployment.md"
+    "/Users/brais/VSCODE/FinView/docs/deployment.md",
+    "/Users/brais/VSCODE/memories/decisions/finview.md"
    ],
    "confidence": "verified"
   },
@@ -1764,7 +1776,8 @@
     "Retention (Brais, 2026-10-06): 14 days on the host, 30 in Drive, pruned only after that night's upload verified",
     "The three dumps were restored from Drive into throwaway containers on 2026-11-05, row counts equal to live",
     "Failure coverage: the Hermes incident watcher checks the newest Drive folder (under 50h old, three Postgres dumps); gap: a failed final rclone check shows only in the host log. Drive folder is unencrypted by choice",
-    "Before 2026-11-05 this ran on the Frankfurt Zeabur host (02:00 host time, UTC+8)"
+    "Before 2026-11-05 this ran on the Frankfurt Zeabur host (02:00 host time, UTC+8)",
+    "Retention 2026-11-25: 14 days on the host (about 70 MB, not in Drive) but Drive keeps only the last 3 stamps (was 30 days)"
    ],
    "status": "live",
    "links": [],
@@ -1785,11 +1798,13 @@
    "label": "Drive: HermesBackups",
    "kind": "external",
    "parent": "ext-google-drive",
-   "summary": "Google Drive folder holding the nightly Hermes full-backup zip (about 3 GB).",
+   "summary": "Google Drive folder holding the nightly Hermes full-backup zip (about 0.8 GB since 2026-11-26), 3 copies kept.",
    "details": [
     "Job 3f6f866ce1af (no agent) runs backup-full.sh, zips /opt/data with 'hermes backup', keeps the newest zips and mirrors the newest with rclone",
     "Drive OAuth refresh token expired twice (2026-08-07, 2026-08-17) because the consent screen was in Testing mode; a service account was ruled out (needs paid Workspace)",
-    "Until the 2026-10-06 fix, 7 of 10 nights (Sep 28 to Oct 6) had no backup because the script deleted a zip that was complete"
+    "Until the 2026-10-06 fix, 7 of 10 nights (Sep 28 to Oct 6) had no backup because the script deleted a zip that was complete",
+    "2026-11-25 (hermes-sandbox #557, merged): Drive is a 15 GB account shared with Gmail/Photos, so only 3 zips are kept (KEEP 7 -> 3), the oldest deleted before the upload without trash; ops/backup_slim.py drops caches, git checkouts, scratch dirs and shorts .mp4 and uses zstd",
+    "2026-11-26: hermes sessions optimize-storage run on every profile (state.db 2.3 GB -> 0.9 GB); first live night zip 4,504 -> 803 MB, uploaded and rclone-checked, test import in a throwaway home rc 0"
    ],
    "status": "live",
    "links": [],
@@ -1804,11 +1819,11 @@
    "label": "Drive: VolumeBackups",
    "kind": "external",
    "parent": "ext-google-drive",
-   "summary": "Google Drive folder receiving the host-side volume dumps, one stamp per run.",
+   "summary": "Google Drive folder receiving the host-side volume dumps, one stamp per run, last 3 kept.",
    "details": [
     "Receives hermesdrive:/VolumeBackups/<stamp> from backup-volumes.sh",
     "Unencrypted by decision 2026-10-06 (rclone crypt rejected so a restore never depends on a key that can be lost)",
-    "Pruned to the last 30 days of stamps by backup-volumes.sh after each verified upload (retention decided 2026-10-06)"
+    "Pruned to the last 3 stamps by backup-volumes.sh before each upload (2026-11-25, hermes-sandbox #557; was 30 days, decided 2026-10-06), because Drive is 15 GB shared with Gmail/Photos"
    ],
    "status": "live",
    "links": [],

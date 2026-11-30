@@ -51,7 +51,8 @@
     "Added 2026-10-12..19: direct IBKR Flex sync with daily cron (#347/#348), sector/region/AI exposure from annual reports (#351-#357), backend token renewal via POST /auth/refresh (#344), Cloud Run revision named per build (#352), fiscal inputs loaded once per request (#342).",
     "Living World ('Mundo vivo', 2026-11-08): private /living-world page draws the portfolio as a 3D low-poly town (Three.js, lazy-loaded), served by read-only GET /living-world/world on the backend. Phases 0-1 merged (#362-#366): districts, connected roads/sidewalks, SkyTrain, ambient walkers. Phase 4 would swap in glTF kits.",
     "Living World (#379-#383, 2026-11-09..14): 30-day activity window by default; events built from stored data (52-week extremes, volume, splits, shares received, dividend changes, reports, geo and zone alerts, a price move per stored session); day events, all-day events, lit signs on the main tower, plot flash in the event colour, ruins; option contracts kept out of the town. Fix: price sessions stored once per date, isolated from the valuation.",
-    "Tests (2026-11): pytest 1810 collected (148 skip without real broker files), 400 frontend vitest."
+    "Tests (2026-11): pytest 1810 collected (148 skip without real broker files), 400 frontend vitest.",
+    "Cost/latency work 2026-11-18/19: Cloud Run gen1 pin, startup DDL once per revision, hourly options-agent cron, geo crons at minute :03, Eurex product cache in DB. Living World got more activity events, price sessions and polish (walking, zoom) in later PRs."
    ],
    "status": "live",
    "links": [
@@ -123,7 +124,10 @@
     "Notifications: ntfy.sh, SMTP email, Telegram bot (all optional, env-driven).",
     "OpenRouter key rotation: new Cloud Run revision with --no-traffic, diff, then update-traffic --to-latest (docs/deployment.md).",
     "Artifact Registry repo cloud-run-source-deploy (europe-west1) keeps the newest 10 images (keep-newest-10 + delete-the-rest policies, 2026-10-08); for a manual rollback pick one of the 10 latest revisions.",
-    "POST /auth/refresh (2026-10, #344) issues a fresh token to a still-valid session; the NextAuth jwt callback renews it when fewer than 7 days remain. Candidate Cloud Run revisions are named per build, not per commit (#352)."
+    "POST /auth/refresh (2026-10, #344) issues a fresh token to a still-valid session; the NextAuth jwt callback renews it when fewer than 7 days remain. Candidate Cloud Run revisions are named per build, not per commit (#352).",
+    "Cloud Run pinned to --execution-environment=gen1 in cloudbuild.yaml (2026-11-18: a manual deploy had left gen2 in the template; gen2 was no faster, PR #387).",
+    "Startup DDL runs once per Cloud Run revision (database.ensure_schema stamps K_REVISION in schema_stamp; later cold starts skip ~200 Neon round-trips, ~6.3 s per start measured 2026-11-18; PR #386).",
+    "geo-intel-cycle and geo-intel-audit cron moved to minute :03 on 2026-11-19 (cold starts at :00 took 23-97 s vs 13-17 s at other minutes); options-agent-cycle runs hourly (5 7-22 * * 1-5) since 2026-11-18 to cut Cloud Run and Neon wake-ups."
    ],
    "status": "live",
    "links": [
@@ -170,7 +174,8 @@
     "Detects IV, put/call, skew, unusual volume and premium spikes (stateless: contract vs its own previous close since 2026-10-06).",
     "Alert dedup stored in DB table options_alert_notifications; one push per alert episode (PR #328-#330).",
     "LLM calls (cycle report, per-ticker report, chat) run with reasoning off (2026-10-05).",
-    "Backtest service records signals and evaluates them at checkpoints."
+    "Backtest service records signals and evaluates them at checkpoints.",
+    "2026-11-18/19: agent cycle no longer re-evaluates backtest outcomes (only the daily zonas-clave cron does); the day's Eurex products are cached in DB table eurex_product_cache (not-listed cached as NULL, failed downloads never cached) because every cron cycle is a cold start; agent cron is hourly."
    ],
    "status": "live",
    "links": [],
@@ -178,7 +183,8 @@
     "/Users/brais/VSCODE/FinView/.claude/rules/options.md",
     "/Users/brais/VSCODE/memories/decisions/finview.md",
     "/Users/brais/VSCODE/memories/decisions.md",
-    "/Users/brais/VSCODE/FinView/docs/deployment.md"
+    "/Users/brais/VSCODE/FinView/docs/deployment.md",
+    "/Users/brais/VSCODE/FinView/CLAUDE.md"
    ],
    "confidence": "verified"
   },
@@ -743,7 +749,8 @@
     "Flagship of bl-site-package: a parity rule requires porting improvements to bl-site-package in the same session.",
     "Oct 2026: IndexNow ping after each deploy (static key file in web/), llms.txt lists most-viewed articles (Umami 28 d), YouTube API Services declared in privacy/terms and YouTube channel link in the footer, pricing/agents-for-rent now sell Product Guide Writer and Product Sheet Writer.",
     "2026-11-05..07: client-IP fix behind Cloudflare; /health reports the commit from Coolify's SOURCE_COMMIT; site now says a named person runs BigLobster; SEO recovery (87 old posts googlebot-noindex, five pillars, 1 post/week cap); steady infographic and content-refresh PRs (#809-#825).",
-    "Payments back on Stripe Managed Payments (CEO, 2026-11-14, PRs #845-#849, #853): Stripe/Link is merchant of record, so POST /api/checkout and /api/stripe/webhook returned (removed in #508); card checkout from the agent rental wizard and the BIG landing; only paid sessions count as paid; customer welcome email after payment; Site Launch is sold by invoice, not online. Without STRIPE_SECRET_KEY checkout is 503 and the wizard falls back to email sign-up."
+    "Payments back on Stripe Managed Payments (CEO, 2026-11-14, PRs #845-#849, #853): Stripe/Link is merchant of record, so POST /api/checkout and /api/stripe/webhook returned (removed in #508); card checkout from the agent rental wizard and the BIG landing; only paid sessions count as paid; customer welcome email after payment; Site Launch is sold by invoice, not online. Without STRIPE_SECRET_KEY checkout is 503 and the wizard falls back to email sign-up.",
+    "2026-11-26..29: preview.biglobster.top added as a second domain on the same Coolify app, serving only a gated outreach proposal page (PRs #901-#903); SEO orphan-page guards (build fails on orphan posts, date-neighbour links, 24 off-pillar orphans noindexed); continued infographic/content refreshes."
    ],
    "status": "live",
    "links": [
@@ -782,7 +789,8 @@
     "/api/knowledge serves business info plus blog frontmatter read from source; the bl-site-package twin endpoint is for an external WhatsApp bot, biglobster's consumer was not verified.",
     "Two CSPs must be edited together (header in src/web.js and meta in base.njk).",
     "Rate limits use CF-Connecting-IP only behind a Cloudflare peer without CF-Worker (#812, 2026-11-05).",
-    "Checkout routes returned 2026-11-14: POST /api/checkout (own rate-limit bucket, 20/h) and POST /api/stripe/webhook (signature check, emails the CEO on paid sign-up, cancellation, failed charge; emails the customer once paid). Customer email kept out of webhook logs."
+    "Checkout routes returned 2026-11-14: POST /api/checkout (own rate-limit bucket, 20/h) and POST /api/stripe/webhook (signature check, emails the CEO on paid sign-up, cancellation, failed charge; emails the customer once paid). Customer email kept out of webhook logs.",
+    "Host rule for preview.biglobster.top: serves only site/propuesta-preview.html at / plus static assets, 404 for non GET/HEAD, 302 to biglobster.top for other routes, always noindex. Optional PREVIEW_ACCESS_CODE gate (cookie bl_preview, HMAC, 14 days; 8 tries/15 min per IP; /health reports previewGate on|off). Tests: scripts/preview-host.test.mjs."
    ],
    "status": "live",
    "links": [],
@@ -915,7 +923,8 @@
     "1.18.0-1.19.2: blog posts show catalogue product photos; panel moves Turnstile, site URL/GSC and WhatsApp settings to an Integraciones section; form fields kept at 16px so iOS does not zoom.",
     "1.20-1.27.0 (2026-10-15..17): Cálida site style (site_style key, default empty = Clásico; wizard writes calida), page_index_highlights, services/team cards and FAQ accordions, a 404 page built in the site style; per-turn catalogue search for the WhatsApp bot (/api/knowledge/search); web-chat widget via chat_widget_url and chat_widget_token (Chatwoot).",
     "Package v1.29.1 (origin/main). 2026-11: reference site moved to Coolify at cliente.biglobster.top; Zeabur steps and zbpack.json removed; hosting decided per customer; checkout shipping zones and 'Comprar ahora'; servicios jump buttons and overview/partner cards; CF-Connecting-IP rate-limit fix (src/middleware/client-ip.js, TRUST_PROXY_HOPS=1 on Coolify).",
-    "Package v1.30.1 (package.json): opt-in card payment through MONEI's hosted page (#139, 1.30.0; needs MONEI_API_KEY and an https site_url, otherwise unchanged); catalogue hero line derived from payment and shipping config (#140)."
+    "Package v1.30.1 (package.json): opt-in card payment through MONEI's hosted page (#139, 1.30.0; needs MONEI_API_KEY and an https site_url, otherwise unchanged); catalogue hero line derived from payment and shipping config (#140).",
+    "Package v1.31.2 (package.json): #141 checkout asks a delivery address with suggestions from CartoCiudad (IGN) via own GET /api/address/suggest, and the postal code picks the shipping zone (web/postal-region.js); #142 scroll reveal never hides main; #143 a product without a page redirects (302) to its category page, else /productos/."
    ],
    "status": "live",
    "links": [
@@ -951,7 +960,8 @@
     "Panel login and contact form protected by Turnstile when configured; RENTAL_AUTOMATION_KEY lets Hermes agents bypass the captcha via X-Automation-Key.",
     "Email via SMTP settings (SMTP_HOST etc.); passenger-startup.cjs supports Passenger hosts.",
     "Serves a 404 page built from the site template (src/not-found.js, 1.27.0). GET /api/knowledge/search?q= (Bearer KNOWLEDGE_API_TOKEN) gives the WhatsApp bot real products per turn (1.25.0-1.25.1).",
-    "POST /api/reservations accepts payment_method 'card' (redirect to MONEI); POST /api/monei/callback verifies MONEI-Signature (HMAC-SHA256 over the raw body), checks payment id, amount and currency, idempotent through paid_at; reservation emails in src/mail/reservation-mails.js."
+    "POST /api/reservations accepts payment_method 'card' (redirect to MONEI); POST /api/monei/callback verifies MONEI-Signature (HMAC-SHA256 over the raw body), checks payment id, amount and currency, idempotent through paid_at; reservation emails in src/mail/reservation-mails.js.",
+    "GET /api/address/suggest?q= proxies CartoCiudad (src/api/address.js) so the browser never calls a third party; the address is stored on the reservation and reaches owner/customer emails and the panel order card. Unknown/hidden product URLs 302 to their category (4edcbbb)."
    ],
    "status": "live",
    "links": [],
