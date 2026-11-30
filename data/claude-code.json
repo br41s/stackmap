@@ -190,14 +190,16 @@
     "Model choice section opens with an orchestration rule: never run a whole session on the user-selected model; Opus orchestrates and architects and launches subagents to cut cost and time (uncommitted edit at refresh time)",
     "Delegation section rewritten 2026-11-11 to 2026-11-15 (commits 3ccd4e7, 8b3ed7c): 'Haiku by default' is superseded; OpenCode (free models first) and Haiku subagents are peers chosen per task with a comparison table; Claude is the engineer who writes specs and reviews, free models do the bulk of programming (since 2026-11-12)",
     "Paid OpenCode Go subscription (opencode-go/*) noted as active 2026-11-15: delegate.sh has one model chain per task type, free tier first then Go; DELEGATE_TIER=max|paid or DELEGATE_MODEL forces a tier; pay-per-token Zen models need credits first",
-    "Every reply ends with a 'Modelos:' line naming the models that ran; Haiku and OpenCode runs must be disclosed"
+    "Every reply ends with a 'Modelos:' line naming the models that ran; Haiku and OpenCode runs must be disclosed",
+    "Day-7 delegation review (commit 906f653, 2026-11-19): fan-out on free models capped at 4 parallel delegate.sh jobs (was 8 on 2026-11-17, which exhausted free quotas); never pin DELEGATE_MODEL per job in a fan-out; stop a job whose files have not changed for 30 min; Go tier has produced no code so code goes free-first; research/search default to a Haiku subagent while inkling has no free quota; nudge hook stays active until the day-7 review"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/CLAUDE.md",
     "git show 70d678c (workspace repo)",
-    "git show --stat 3ccd4e7 8b3ed7c (workspace repo)"
+    "git show --stat 3ccd4e7 8b3ed7c (workspace repo)",
+    "git show --stat 906f653 (workspace repo)"
    ],
    "confidence": "verified"
   },
@@ -1184,13 +1186,14 @@
    "label": "Scheduled tasks",
    "kind": "tool",
    "parent": "claude-code",
-   "summary": "Recurring and one-time Claude Code prompts stored as SKILL.md files in ~/.claude/scheduled-tasks and run by the desktop app's scheduler; 13 task folders.",
+   "summary": "Recurring and one-time Claude Code prompts stored as SKILL.md files in ~/.claude/scheduled-tasks and run by the desktop app's scheduler; 16 task folders.",
    "details": [
     "Schedules are held by the scheduler (listed via the scheduled-tasks MCP), not in the SKILL.md files",
     "Two recurring tasks (buzz-retro-diaria daily, stackmap-weekly-refresh Mondays) plus one-time reminders and recheck jobs",
     "revision-frentes-48h (one-time, 2026-10-13) added 2026-10-11; fizz-old-volume-check fires 2026-10-12 and hermes-http-cache recheck 2026-10-19",
     "parte-lunes-19-10 (one-time, Monday 2026-10-19) added 2026-10-19; enabled state not re-checked this refresh",
-    "eval-modelos-gratuitos-dia3 and -dia7 added 2026-11-15 (one-time evals of the OpenCode free-model delegation; reports tasks/delegation-eval-2026-11-15.md and -2026-11-19.md); enabled state and fire times not re-checked this refresh"
+    "eval-modelos-gratuitos-dia3 and -dia7 added 2026-11-15 (one-time evals of the OpenCode free-model delegation; reports tasks/delegation-eval-2026-11-15.md and -2026-11-19.md); enabled state and fire times not re-checked this refresh",
+    "Added since 2026-11-09: bl-informe-noche and bl-lote-manana (BigLobster growth ops) and eval-modelos-gratuitos-dia14 (day-14 delegation review); folder count 16 from ls on 2026-11-30; enabled state and fire times not checked"
    ],
    "status": "live",
    "links": [],
@@ -1199,7 +1202,8 @@
     "scheduled-tasks MCP list_scheduled_tasks",
     "scheduled-tasks MCP list_scheduled_tasks (2026-10-12)",
     "/Users/brais/.claude/scheduled-tasks/parte-lunes-19-10/SKILL.md",
-    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia3/SKILL.md"
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia3/SKILL.md",
+    "ls /Users/brais/.claude/scheduled-tasks (2026-11-30)"
    ],
    "confidence": "verified"
   },
@@ -1401,12 +1405,16 @@
     "Lives in VSCODE/.claude/skills/opencode-delegate/ (SKILL.md, delegate.sh, browse helper scripts); version-controlled with the workspace",
     "Task types: search, summarize, research, review, vision, video, code, edit, test, docs, browse; one model chain per type, free tier then Go tier",
     "Programming flow: Claude writes a spec, a free model implements, Claude reviews diff and tests and owns branches, commits and PRs",
-    "Logs each attempt to ~/.cache/opencode-delegate/runs.jsonl; cannot generate images/video/audio (use hf-hub)"
+    "Logs each attempt to ~/.cache/opencode-delegate/runs.jsonl; cannot generate images/video/audio (use hf-hub)",
+    "Day-7 changes (commits 3958b51, 9f3bb2a, 2026-11-19): chains reordered from measured results (code: deepseek-v4.1-flash-free first); runs.jsonl now also records lines changed and an error category (balance|quota|region|auth|timeout|other); read-only types time out (240 s free, 900 s paid)",
+    "model_watch (hermes-sandbox) upgrades chain models to newer same-family ones weekly, per the skill text; the script was not run in this refresh"
    ],
    "sources": [
     "/Users/brais/VSCODE/.claude/skills/opencode-delegate/SKILL.md",
     "git log -- .claude/skills/opencode-delegate (ae5b6d3, a164bb8, 8b3ed7c)",
-    "/Users/brais/VSCODE/CLAUDE.md"
+    "/Users/brais/VSCODE/CLAUDE.md",
+    "git show --stat 3958b51 9f3bb2a (workspace repo)",
+    "/Users/brais/VSCODE/.claude/skills/opencode-delegate/delegate.sh (header)"
    ],
    "links": [],
    "confidence": "verified",
@@ -1439,12 +1447,14 @@
    "details": [
     "Writes /Users/brais/VSCODE/tasks/delegation-eval-2026-11-15.md; replies in Spanish; read-only apart from the report and the notification",
     "Reads ~/.cache/opencode-delegate/runs.jsonl and hook-events.jsonl, tasks/delegation-reviews.md, git logs and memories lessons/errors",
-    "Schedule and enabled state not checked this refresh"
+    "Schedule and enabled state not checked this refresh",
+    "Per the day-14 task, its report files tasks/delegation-eval-2026-11-15.md and -2026-11-19.md exist and the day-7 changes were opened as a workspace PR (#18)"
    ],
    "status": "live",
    "confidence": "from-docs",
    "sources": [
-    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia3/SKILL.md"
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia3/SKILL.md",
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia14/SKILL.md"
    ],
    "links": []
   },
@@ -1457,14 +1467,71 @@
    "details": [
     "Writes /Users/brais/VSCODE/tasks/delegation-eval-2026-11-19.md; replies in Spanish; read-only apart from the report and the notification",
     "Reads ~/.cache/opencode-delegate/runs.jsonl and hook-events.jsonl, tasks/delegation-reviews.md, git logs and memories lessons/errors; compares with the day-3 report",
-    "Schedule and enabled state not checked this refresh"
+    "Schedule and enabled state not checked this refresh",
+    "Per the day-14 task, its report files tasks/delegation-eval-2026-11-15.md and -2026-11-19.md exist and the day-7 changes were opened as a workspace PR (#18)"
    ],
    "status": "live",
    "confidence": "from-docs",
    "sources": [
-    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia7/SKILL.md"
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia7/SKILL.md",
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia14/SKILL.md"
    ],
    "links": []
+  },
+  {
+   "id": "cc-sched-eval-dia14",
+   "label": "eval-modelos-gratuitos-dia14",
+   "kind": "cron-job",
+   "parent": "cc-scheduled",
+   "summary": "One-time evaluation at day 14 of the OpenCode delegation, measuring the effect of the day-7 changes against days 0-7, then a push alert to Brais.",
+   "details": [
+    "Writes /Users/brais/VSCODE/tasks/delegation-eval-2026-11-26.md (file present in the workspace); replies in Spanish; read-only apart from the report and the notification",
+    "Recommendation scale: seguir / ajustar / reducir / parar; reads the day-3 and day-7 reports and the run logs",
+    "Schedule and enabled state not checked"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia14/SKILL.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "cc-sched-bl-lote",
+   "label": "bl-lote-manana",
+   "kind": "cron-job",
+   "parent": "cc-scheduled",
+   "summary": "BigLobster growth ops, morning: sweeps inboxes, prospects, drafts and presents a numbered outreach batch for Brais to approve; never sends.",
+   "details": [
+    "Follows the runbook section A in biglobster/tasks/growth-ops-runbook.md; CRM files live outside git in ~/biglobster-growth",
+    "Hard rules in the task: no sending, no personal data in git or in OpenCode briefs; subagents for legwork, Haiku for anything with personal data",
+    "Ends with a Modelos line and one push notification if available",
+    "Schedule and enabled state not checked"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/bl-lote-manana/SKILL.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "cc-sched-bl-informe",
+   "label": "bl-informe-noche",
+   "kind": "cron-job",
+   "parent": "cc-scheduled",
+   "summary": "BigLobster growth ops, evening: a Haiku subagent counts the day's sends, replies and customers from the local CRM; Claude writes the 8-line Spanish report and proposes one change for tomorrow.",
+   "details": [
+    "Runbook sections C and D; Fridays also the weekly review; saves a copy under ~/biglobster-growth/informes",
+    "Checks Stripe in Chrome only when a payment email arrived; proposes runbook edits but does not make them",
+    "Sends nothing externally; schedule and enabled state not checked"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/bl-informe-noche/SKILL.md"
+   ],
+   "confidence": "from-docs"
   }
  ],
  "edges": [
@@ -2465,6 +2532,36 @@
    "label": "Delegation section defines when and how to use it",
    "sources": [
     "/Users/brais/VSCODE/CLAUDE.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "cc-sched-eval-dia14",
+   "target": "ws-skill-opencode-delegate",
+   "kind": "monitors",
+   "label": "evaluates delegation results after the day-7 changes",
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia14/SKILL.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "cc-sched-bl-lote",
+   "target": "proj-biglobster",
+   "kind": "manages",
+   "label": "BigLobster growth ops runbook, human-approved sending",
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/bl-lote-manana/SKILL.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "cc-sched-bl-informe",
+   "target": "proj-biglobster",
+   "kind": "manages",
+   "label": "BigLobster growth ops runbook, human-approved sending",
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/bl-informe-noche/SKILL.md"
    ],
    "confidence": "from-docs"
   }

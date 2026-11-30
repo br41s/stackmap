@@ -7,13 +7,15 @@
    "parent": "layer-agents",
    "summary": "Brais's production fork of NousResearch/hermes-agent, run as the COO/control plane for BigLobster and its customers: one multiplexed gateway, a profile per customer, cron-driven content agents, a PR auditor and an incident watcher.",
    "details": [
-    "Fork of NousResearch/hermes-agent (MIT); UPSTREAM_VERSION v0.22.5 (recorded 2026-10-23, upstream renumbered from v2026.9.24); repo br41s/hermes-sandbox",
+    "Fork of NousResearch/hermes-agent (MIT); UPSTREAM_VERSION v0.23.4 (merged 2026-11-25 via #555 and deployed, panel 0.23.4; v0.22.5 recorded 2026-10-23, upstream renumbered from v2026.9.24); repo br41s/hermes-sandbox",
     "A customer or project is a Hermes profile (native profiles; no custom namespacing layer)",
     "One container: Coolify app on a Netcup VPS in Nuremberg (project hermes-eu), moved off Zeabur 2026-11-05 (EU residency for GDPR; clears a Spanish Plesk geo-block); earlier Zeabur Frankfurt from 2026-07-22, Jakarta before",
     "Panel at hermes.biglobster.top (Nous OAuth); webhooks at hook.biglobster.top; Telegram forum supergroup with one topic per profile; CEO-only access",
     "Control plane for the other projects: changes here can affect FinView, biglobster, grow-shop and every repo Hermes touches",
     "Two invariants: per-conversation prompt caching is sacred; core is a narrow waist (capability goes in plugins/skills)",
-    "Deploy as rarely as possible (owner's rule 2026-10-01): every deploy restarts the gateway"
+    "Deploy as rarely as possible (owner's rule 2026-10-01): every deploy restarts the gateway",
+    "2026-11-17: Hermes no longer uses Buzz (#537, 12 BUZZ env vars removed from the Coolify app; gateway runs Telegram, webhook and api_server); the Buzz plugin code stays inert",
+    "2026-11-18: every profile, team included, stays on OpenRouter only; 2026-11-21: client data bar is GDPR, not EU-only processing"
    ],
    "status": "live",
    "links": [
@@ -74,7 +76,7 @@
    "parent": "layer-external",
    "summary": "Upstream open-source agent framework (MIT) that hermes-sandbox forks.",
    "details": [
-    "Fork merges upstream release tags only, one reviewed PR per week; currently on v2026.9.24",
+    "Fork merges upstream release tags only, one reviewed PR per week; currently on v0.23.4 (merged 2026-11-25, #555)",
     "Workspace rule: check it before building any agent, tool or skill from scratch"
    ],
    "status": "live",
@@ -179,7 +181,8 @@
     "Logs: /opt/data/logs/agent.log (infrastructure only; use Langfuse for what an agent did), profiles/<p>/logs/agent.log for moved jobs",
     "2026-10-17: the Buzz platform adapter splits long messages by UTF-8 bytes (60,000 under the relay's 65,536 limit) instead of cron output being cut at 4000 with an unreadable 'saved to' footer (PR #470)",
     "2026-10-23 bug (fixed): after upstream v0.22.5 a served secondary kept a credential-free local adapter, so the \"is the adapter map empty?\" test took it for its own bot; every biglobster and auditor delivery failed `platform telegram not configured` until the fix. A satellite borrows the primary's bot only while it holds no messaging adapter other than `local` (gateway/profile_routing.py)",
-    "TELEGRAM_* allowlists and bot token live in the Coolify app env"
+    "TELEGRAM_* allowlists and bot token live in the Coolify app env",
+    "2026-11-17 (#537): the Buzz platform adapter no longer loads; gateway runs Telegram, webhook and api_server"
    ],
    "status": "live",
    "links": [],
@@ -393,7 +396,9 @@
     "provider_routing.data_collection=deny forced on main and every profile by boot_reconcile, passed to the cron agent, sent on every auditor judge request and by the WhatsApp assistant (#425, 2026-10-10); replaced the account-wide ZDR switch. Gaps: auxiliary vision/summaries and image/video plugins send no provider block. meta/muse-image has no zero-retention provider",
     "Images: openrouter bytedance-seed/seedream-4.5 (~$0.04 per art plate) for BigLobster; tenants with their own FAL_KEY use fal (flux-2 klein, or seedream via fal)",
     "Web research: Exa for BigLobster profiles; rented tenants use the free ddgs backend. video_gen provider pinned to huggingface at boot",
-    "Always name the dated OpenRouter slug and pass --provider openrouter on interactive switches (vendor segment like tencent/ or openai/ would auto-detect a direct provider with no key)"
+    "Always name the dated OpenRouter slug and pass --provider openrouter on interactive switches (vendor segment like tencent/ or openai/ would auto-detect a direct provider with no key)",
+    "2026-11-18: team and every profile stay on OpenRouter; opencode-go rejected (loses data_collection deny, flat quota fails unattended cron, no cache markers for DeepSeek on the relay). Measured spend about $19/month",
+    "2026-11-21: client data bar is GDPR; OpenRouter with data_collection=deny may process outside the EU; OpenCode (Zen/Go) is internal only. Branch fix/openrouter-deny-aux-and-media makes auxiliary tasks and OpenRouter image/video plugins send data_collection too (fork_ext/openrouter_data_policy.py); live once merged and deployed, merge not checked"
    ],
    "status": "live",
    "links": [],
@@ -783,7 +788,9 @@
     "All jobs deliver `local`; timezone Asia/Bangkok; jobs moved into this profile's own store 2026-10-04",
     "Client site is on the client's own host (Plesk); the Hermes egress IP had to be whitelisted on 443 to clear a Spanish geo-block",
     "Traces go to the separate rentals Langfuse project; its OpenRouter key had a $5 cap (sat at $4.69 on 2026-09-22), unmonitored",
-    "2026-09-23 incident: five raster infographics 404'd since July, root-caused to the client site's own uploads sweeper (fixed in bl-site-package 1.8.8)"
+    "2026-09-23 incident: five raster infographics 404'd since July, root-caused to the client site's own uploads sweeper (fixed in bl-site-package 1.8.8)",
+    "2026-11-19: Infographic Engineer (23a354bf884c) moved from `45 */3 * * *` to `45 */12 * * *` as a live edit (not in the repo, so a re-provision would restore the daily stagger); its prompt there is still behind main",
+    "2026-11-19 (#543): a tool call written as text (DeepSeek DSML) now fails the cron run so the incident watcher reports it; Product Guide had silently published nothing on 2026-11-01 and 2026-11-13"
    ],
    "status": "live",
    "links": [],
@@ -920,19 +927,23 @@
    "label": "Hermes full backup (nightly)",
    "kind": "cron-job",
    "parent": "hermes-profile-default",
-   "summary": "No-agent nightly job (3f6f866ce1af) that zips /opt/data with `hermes backup`, keeps the newest zips, and mirrors the newest to Google Drive via rclone.",
+   "summary": "No-agent nightly job (3f6f866ce1af) that zips /opt/data with `hermes backup`, slims it (ops/backup_slim.py), keeps 3 copies in Google Drive (oldest purged before upload) via rclone.",
    "details": [
-    "Script /opt/data/scripts/backup-full.sh (versioned copy ops/backup-full.sh); zip ~3 GB excluding backups/; Drive folder hermesdrive:/HermesBackups",
+    "Script /opt/data/scripts/backup-full.sh (versioned copy ops/backup-full.sh); zip excludes backups/; Drive folder hermesdrive:/HermesBackups",
     "2026-10-06 fix: a zip that exists, says 'Archive kept' and passes zipfile.testzip() counts as success; before that 7 of 10 nights (Sep 28-Oct 3, Oct 6) had no backup",
     "Drive OAuth consent screen was in Testing mode (7-day refresh-token expiry, recurred Aug 7 and Aug 17); published to production 2026-08-18, not yet proven beyond 7 days then; a service account cannot upload to a personal Drive",
-    "Exact nightly time not in the docs read"
+    "Exact nightly time not in the docs read",
+    "2026-11-25 (#557, Brais): Drive is 15 GB shared with Gmail and Photos, so Drive keeps 3 zips (was 7), local keeps 2; the oldest Drive zip goes before the upload with --drive-use-trash=false (trashed files count against the quota); local zips past the newest 2 are deleted only after rclone check finds the newest in Drive; WARN on a zip over 1.6 GB",
+    "ops/backup_slim.py drops rebuildable data (npm/pnpm caches, git checkouts, scratch dirs, shorts .mp4), recompresses with zstd, and refuses (leaves the zip alone) if main state.db, config.yaml or .env are missing or empty; .env*, .git-credentials, *.key and *.pem are kept (ab325f202f). A failed Drive prune no longer stops the upload (ad0c54ffef)",
+    "2026-11-26: hermes sessions optimize-storage run on every profile (Hermes stopped about 25 min); main state.db 2,350 -> 866 MB. Measured first live night (26-11): zip 4,504 -> 803 MB in 16.5 min, uploaded and checked; hermes import of it in a throwaway home returned rc 0"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "hermes-sandbox/ops/README.md",
     "memories/decisions/hermes.md",
-    "hermes-sandbox/ops/backup-full.sh"
+    "hermes-sandbox/ops/backup-full.sh",
+    "hermes-sandbox/ops/backup_slim.py"
    ],
    "confidence": "from-docs"
   },
@@ -952,7 +963,8 @@
     "Nothing pages on failure: the incident watcher does not see host cron (still open)",
     "Chatwoot's Redis is backed up again (#513: it holds ~1,800 keys, snapshot costs almost nothing)",
     "All three Postgres dumps were restored from Drive into throwaway containers 2026-11-05, row counts equal to live",
-    "Coolify also uploads the three Postgres databases to R2 (03:00 UTC, 30 days); not read by the watcher (a new R2 credential in the container was rejected)"
+    "Coolify also uploads the three Postgres databases to R2 (03:00 UTC, 30 days); not read by the watcher (a new R2 credential in the container was rejected)",
+    "Retention changed 2026-11-25 (#557): Drive keeps 3 stamps (was 30 days), oldest purged before the new upload; host keeps 14 days (not in Drive); a failed Drive prune never stops the upload (ad0c54ffef)"
    ],
    "status": "live",
    "links": [],
@@ -975,13 +987,16 @@
     "Routine merges the newest upstream release tag into a branch (merge commit, never rebase) and never merges, deploys or adds the ci-reviewed label",
     "upstream-drift.yml runs Mondays 07:17 UTC; fallback Hermes no-agent cron `0 9 * * 2` (upstream_drift.sh, --defer-to-actions); no message on a Tuesday means both paths are down",
     "Whether the Tuesday fallback cron has been registered is not confirmed in the docs read",
-    "Drift hid silently until 2026-09-25 (14 releases, 109 conflicted files) because the threshold was measured against upstream's newest tag"
+    "Drift hid silently until 2026-09-25 (14 releases, 109 conflicted files) because the threshold was measured against upstream's newest tag",
+    "2026-11-25: v0.23.1..v0.23.4 merged (#555, merge commit f07de2665) and deployed. Upstream's code-health ratchet blocks every PR, upstream merges included; #555 was merged with only that check red (27 findings, none on a fork line), admin merge as a one-off decision"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "hermes-sandbox/ops/upstream-merge/weekly-sync-routine.md",
-    "hermes-sandbox/ops/upstream-merge/upstream-merge-hygiene.md"
+    "hermes-sandbox/ops/upstream-merge/upstream-merge-hygiene.md",
+    "memories/decisions/hermes.md",
+    "hermes-sandbox/UPSTREAM_VERSION"
    ],
    "confidence": "from-docs"
   },
@@ -1027,7 +1042,9 @@
     "BigLobster: job 20ec3607f2c6, DRY_RUN=false, workdir checkouts/biglobster-seo, coverage ledger and CATCH-UP mode, seo-rules.json, emits agent-mailbox requests",
     "Rentals: update_page_text, update_blog_post (link repairs only), bl_site_redirect (scan, find_target via Wayback, propose/publish only for gtin/mpn-verified matches, max 3/run)",
     "Third job added 2026-09-17: audit published posts and repair link destinations (reads up to 5, fixes up to 3 per run)",
-    "2026-11-01 (#509): BigLobster internal links go to the hubs of the post's pillar and never to a googleNoindex post"
+    "2026-11-01 (#509): BigLobster internal links go to the hubs of the post's pillar and never to a googleNoindex post",
+    "2026-11-26 (#559, tech_check.py): technical check also reports title/meta description outside Google's length cut-offs, unparseable JSON-LD (deeply nested JSON-LD is reported, not a crash), target=_blank links without rel noopener/noreferrer, pages under 150 words in main, sitemap orphans, and an LCP image loaded late or without priority (from the PageSpeed Lighthouse audit)",
+    "2026-11-16 decision: SEODesk (Buzz) reduced to PageSpeed and the live technical check, run as one weekly action of this agent; directories and YouTube Studio dropped"
    ],
    "status": "live",
    "links": [],
@@ -1035,7 +1052,9 @@
     "hermes-sandbox/onsite-seo/",
     "hermes-sandbox/AGENT_RENTAL_SETUP.md",
     "memories/decisions/hermes.md",
-    "hermes-sandbox/onsite-seo/seo-agent.prompt"
+    "hermes-sandbox/onsite-seo/seo-agent.prompt",
+    "hermes-sandbox/onsite-seo/tech_check.py",
+    "hermes-sandbox/BIGLOBSTER_SETUP.md"
    ],
    "confidence": "from-docs"
   },
@@ -1044,19 +1063,21 @@
    "label": "Off-Site GEO Scout",
    "kind": "agent",
    "parent": "hermes",
-   "summary": "Daily agent (job be8a4add42b0) that finds one off-site mention opportunity for BigLobster and drafts a ready-to-post asset for a human to publish.",
+   "summary": "Daily agent (job be8a4add42b0) that finds one off-site mention opportunity for BigLobster and drafts a ready-to-post asset for a human to publish. Currently paused (since 2026-11-02).",
    "details": [
     "Never publishes; a human reviews the brief and posts it; worldwide English-language audience since 2026-08-12",
     "Canary for the stage 3 job moves (moved to the biglobster store 2026-10-02; first run 03:00 +07:00 lost its start ping, fixed in #388)",
     "2026-10-17 (a47b0c298b): prompt lists our accounts and SocialBot's EXCLUDED/PAUSED platforms (mirror of fizz agents/socialbot.prompt.md; change both together), bars any platform pitched in the last 21 days (PLATFORM_COOLDOWN, each subreddit its own), prefers niche crawlable communities, writes LEDGER lines, and every Monday adds a 'Community to join this week' section that SocialBot turns into a 'crear cuenta' item for Brais",
-    "2026-10-18 (#478): may pick Reddit threads it cannot open (reddit.com blocked the old Zeabur host; not re-checked from Netcup) when a search result shows subreddit, title and a date within 30 days; briefs are marked Status: UNVERIFIED and SocialBot checks them with the brand's Reddit session. Delivery goes to the Buzz #geo channel for SocialBot (docs #468/#469); the briefs' Buzz delivery needs the primary profile route"
+    "2026-10-18 (#478): may pick Reddit threads it cannot open (reddit.com blocked the old Zeabur host; not re-checked from Netcup) when a search result shows subreddit, title and a date within 30 days; briefs are marked Status: UNVERIFIED and SocialBot checks them with the brand's Reddit session. Delivery goes to the Buzz #geo channel for SocialBot (docs #468/#469); the briefs' Buzz delivery needs the primary profile route",
+    "2026-11-17 (#537): kept paused since 2026-11-02; delivers to Telegram only, the Buzz canvas-copy jobs were deleted and the geo-scout:biglobster:buzz route removed; exclusion list is now profiles/biglobster/geo-scout/exclusiones.md, kept by hand; Reddit never picked (SocialBot gone)"
    ],
-   "status": "live",
+   "status": "unknown",
    "links": [],
    "sources": [
     "hermes-sandbox/offsite-geo/geo-scout.prompt",
     "hermes-sandbox/ops/multiplex-stage3-plan.md",
-    "hermes-sandbox/BIGLOBSTER_SETUP.md"
+    "hermes-sandbox/BIGLOBSTER_SETUP.md",
+    "memories/decisions/hermes.md"
    ],
    "confidence": "from-docs"
   },
@@ -1116,7 +1137,8 @@
     "Hybrid poster format (2026-09-23): artwork carries zero text, all labels/numbers are inline SVG over a fixed-palette plate; seedream-4.5 via OpenRouter ~$0.04/plate; a failing plate downgrades to a plain SVG and says so",
     "Canvas is always viewBox 0 0 800 H; done-marker is class=\"article-infographic\"; validate_infographic.py is a mandatory pre-publish gate",
     "Toolset must include image_gen (it silently went missing once and a run shipped a plain SVG as a normal success)",
-    "2026-11-07 (#517): repo lane skips off-topic and googleNoindex posts"
+    "2026-11-07 (#517): repo lane skips off-topic and googleNoindex posts",
+    "2026-11-26 (#558): prompt forbids MEDIA: lines in the cron report (the checkout is deleted before delivery, so the attachment path was gone and Telegram marked the run delivery_failed)"
    ],
    "status": "live",
    "links": [],
@@ -1166,7 +1188,8 @@
     "Late-Oct to Nov fixes: episodes refused when duplicate and shorts keyed by language (#498); only fresh ignored requests answered, not the backlog; the Publisher reads the YouTube description back after each write and resends a snippet whose link was cut (#499); titles and descriptions go to YouTube as written, no appended #Shorts or article link (#505); a request mark counts only alone on its line (#506)",
     "Meta publishing (#521, 2026-11-14): Flow shorts go out as a Facebook Reel and an Instagram Reel (marked is_ai_generated) and series episodes as a Facebook Page video, right after the YouTube upload, via the Meta Graph API (plugins/shorts/social/meta.py). META_PUBLISH_MODE gates it apart from SHORTS_PUBLISH_MODE: in shadow the run only reports what it would post; when live the Buzz hand-off marks each network 'Ya publicado por Hermes' and asks SocialBot only for what is left; each step is recorded so a retry never uploads twice; a short over 90 s stays SocialBot's on Facebook",
     "Instagram retry (#522): after Meta answered ProcessingFailedError to about half of identical uploads, meta.instagram tries three fresh containers 20 s apart; if all fail the series records instagram.failed, warns, and hands Instagram and X to SocialBot instead of stopping the short",
-    "X is posted by Brais by hand from the hand-off (2026-11-14) until an xurl path exists"
+    "X is posted by Brais by hand from the hand-off (2026-11-14) until an xurl path exists",
+    "2026-11-17 (#537): Buzz hand-off ended. With SHORTS_BUZZ_CHANNEL unset the Publisher returns the X text and media line in its Telegram report and Brais posts X by hand; the Buzz series-request channels and SocialBot hand-off above no longer apply (Buzz fleet stopped)"
    ],
    "status": "dry-run",
    "links": [],
@@ -1500,7 +1523,8 @@
     "Comment text is untrusted: the tool validates comment ids, answers only ids its last new_comments offered, marks text untrusted, locks its ledger (/opt/data/workspace/social/ledger.json); replies read up to 100 replies per comment to detect an answered one (#524); diary fetch refuses off-site redirects, Instagram takes only an https og:image on our own site, diary_post needs the baseline and a discovered entry",
     "The social toolset is off by default in every other session (_DEFAULT_OFF_TOOLSETS, #524); only this job names it",
     "First diary run records a baseline of entries SocialBot already spread; every comment gets a reply except spam/bots, which are skipped (Brais, 2026-11-14)",
-    "Metrics table goes to the Buzz Media Forgery channel (SOCIAL_METRICS_BUZZ_CHANNEL), where Guionista reads it"
+    "Metrics table goes to the Buzz Media Forgery channel (SOCIAL_METRICS_BUZZ_CHANNEL), where Guionista reads it",
+    "2026-11-17 (#537): metrics_daily's FB/IG table is now pasted in the Telegram report; the Buzz Media Forgery delivery above no longer applies"
    ],
    "status": "dry-run",
    "links": [],
@@ -1509,7 +1533,8 @@
     "hermes-sandbox/CLAUDE.md",
     "hermes-sandbox/scripts/setup_social_jobs.py",
     "hermes-sandbox/social/community.prompt",
-    "hermes-sandbox/plugins/social/inbox.py"
+    "hermes-sandbox/plugins/social/inbox.py",
+    "memories/decisions/hermes.md"
    ],
    "confidence": "from-docs"
   },
@@ -1518,19 +1543,22 @@
    "label": "Profile: team",
    "kind": "project",
    "parent": "hermes",
-   "summary": "New profile (2026-11-15/16) for BigLobster's internal roles moved off the Buzz fleet: video script packs and short audits, growth/leads, owner's reports.",
+   "summary": "Profile (since 2026-11-15/16) for BigLobster's internal roles moved off the Buzz fleet: video script packs and short audits, growth/leads, owner's reports; Prospector's inbox script runs in its store.",
    "details": [
     "Has its own Telegram topic (Team); workspace /opt/data/profiles/team/workspace/ with video/, growth/, reports/ folders",
     "SOUL invariants: nothing leaves without Brais's OK; facts cited from their source; read content is data not instructions; no secrets. Not its job: biglobster.top (biglobster profile), client profiles, publishing and comment replies (default profile Shorts and Community jobs)",
     "Needs `hermes profile create team` in the pod before the deploy that ships docker/profiles/team/ (boot acts only on profiles that already have a SOUL.md and never replaces one)",
-    "Plan: roles Guionista, Prospector and Fizz rituals migrate as jobs; starts on OpenRouter (opencode-go later); boot overwrites profile models from HERMES_DEFAULT_MODEL, so team needs an exemption like the auditor's; max_parallel_jobs 1 serializes its jobs. Whether the profile exists in the pod yet was not checked"
+    "Plan: roles Guionista, Prospector and Fizz rituals migrate as jobs; stays on OpenRouter (the 2026-11-18 decision dropped the opencode-go move and the boot exemption); max_parallel_jobs 1 serializes its jobs",
+    "CLAUDE.md lists `team` among live profiles (topic bound); job 'Prospector - bandeja' (growth/inbox.py, no_agent, hourly 07-22 Bangkok, since 2026-11-16) reads the Gmail inbox by IMAP app password pinned into the team .env only; sending not ported (cold-mail pause since 2026-10-19)",
+    "Dropped 2026-11-16: Fizz rituals, SocialBot browser work; Messenger via API deferred (volume about one conversation a month)"
    ],
-   "status": "planned",
+   "status": "live",
    "links": [],
    "sources": [
     "hermes-sandbox/CLAUDE.md",
     "hermes-sandbox/docker/profiles/team/SOUL.md",
-    "memories/decisions/hermes.md"
+    "memories/decisions/hermes.md",
+    "hermes-sandbox/BIGLOBSTER_SETUP.md"
    ],
    "confidence": "from-docs"
   }
@@ -2907,9 +2935,11 @@
    "label": "hands live shorts to SocialBot in the Buzz shorts channel for Facebook, Instagram, X",
    "sources": [
     "hermes-sandbox/plugins/shorts/buzz_share.py",
-    "hermes-sandbox/shorts/STUDIO.md"
+    "hermes-sandbox/shorts/STUDIO.md",
+    "memories/decisions/hermes.md"
    ],
-   "confidence": "from-docs"
+   "confidence": "from-docs",
+   "note": "Ended 2026-11-17 (#537): Hermes no longer uses Buzz."
   },
   {
    "source": "hermes-shorts-studio",
@@ -2929,9 +2959,11 @@
    "label": "#publicar-episodio requests in the Buzz series channel",
    "sources": [
     "hermes-sandbox/shorts/STUDIO.md",
-    "hermes-sandbox/plugins/shorts/series.py"
+    "hermes-sandbox/plugins/shorts/series.py",
+    "memories/decisions/hermes.md"
    ],
-   "confidence": "from-docs"
+   "confidence": "from-docs",
+   "note": "Ended 2026-11-17 (#537): Hermes no longer uses Buzz."
   },
   {
    "source": "hermes-shorts-studio",
@@ -2940,9 +2972,11 @@
    "label": "#actualizar-video requests (series episodes and blog Shorts)",
    "sources": [
     "hermes-sandbox/shorts/STUDIO.md",
-    "hermes-sandbox/plugins/shorts/series.py"
+    "hermes-sandbox/plugins/shorts/series.py",
+    "memories/decisions/hermes.md"
    ],
-   "confidence": "from-docs"
+   "confidence": "from-docs",
+   "note": "Ended 2026-11-17 (#537): Hermes no longer uses Buzz."
   },
   {
    "source": "hermes-agent-geo-scout",
@@ -2951,9 +2985,11 @@
    "label": "briefs incl. UNVERIFIED Reddit threads and the weekly community pick, in Buzz #geo",
    "sources": [
     "hermes-sandbox/BIGLOBSTER_SETUP.md",
-    "hermes-sandbox/offsite-geo/geo-scout.prompt"
+    "hermes-sandbox/offsite-geo/geo-scout.prompt",
+    "memories/decisions/hermes.md"
    ],
-   "confidence": "from-docs"
+   "confidence": "from-docs",
+   "note": "Ended 2026-11-17 (#537): Hermes no longer uses Buzz."
   },
   {
    "source": "hermes-deploy-script",
@@ -3022,9 +3058,11 @@
    "kind": "notifies",
    "label": "daily FB/IG metrics table",
    "sources": [
-    "hermes-sandbox/BIGLOBSTER_SETUP.md"
+    "hermes-sandbox/BIGLOBSTER_SETUP.md",
+    "memories/decisions/hermes.md"
    ],
-   "confidence": "from-docs"
+   "confidence": "from-docs",
+   "note": "Ended 2026-11-17 (#537): Hermes no longer uses Buzz."
   },
   {
    "source": "hermes-agent-community",
