@@ -80,6 +80,7 @@ test("a station carries its node's status, so retired services can be drawn as r
   const status = new Map(stack.nodes.map((n) => [n.id, n.status]));
   assert.ok(layout.stations.every((st) => st.status === status.get(st.node)));
   assert.ok(layout.stations.some((st) => st.status === "retired"));
+  assert.ok(layout.desks.every((d) => d.retired === (status.get(d.node) === "retired")), "an agent's house is a ruin once the agent is retired");
 });
 
 test("the village is deterministic; every building is on dry land, apart from the others, within reach of a street", () => {
