@@ -176,7 +176,7 @@ export function createOffice(container, { stack, signals = [], hold, onPick = ()
     objects.set(key, { key, x, z, node, color, ring, text, glass: built.glass, gear, gearY: gear.position.y, sails: built.sails, tier, stand, glow: 0, lit: 0.3, hover: false, active: null, labelOn: false });
   };
   for (const d of layout.desks) {
-    addObject({ key: `desk:${d.agent}`, x: d.x, z: d.z, rot: d.rot, scale: d.scale, node: d.node, color: d.color, label: `${d.label}${d.reserved ? " · free house" : ""}`, built: makeBuilding({ style: "home", node: d.agent, color: d.color, free: d.reserved }), hitSize: { w: 4.2, h: 3.4, d: 3 }, ringRadius: 2.9, tier: 0, stand: d.stand });
+    addObject({ key: `desk:${d.agent}`, x: d.x, z: d.z, rot: d.rot, scale: d.scale, node: d.node, color: d.color, label: `${d.label}${d.retired ? " · ruins" : d.reserved ? " · free house" : ""}`, built: makeBuilding({ style: "home", node: d.agent, color: d.color, free: d.reserved, ruin: d.retired }), hitSize: { w: 4.2, h: 3.4, d: 3 }, ringRadius: 2.9, tier: 0, stand: d.stand });
   }
   layout.stations.forEach((s, i) => {
     const big = s.zone === "project" || s.zone === "platform";
@@ -216,9 +216,11 @@ export function createOffice(container, { stack, signals = [], hold, onPick = ()
     hit.position.y = 0.9;
     hit.userData.avatar = a;
     a.group.add(hit);
-    pickables.push(hit);
+    if (!d.retired) pickables.push(hit); // the raycaster also hits invisible objects
     const tag = el("div", "office-tag");
     tag.style.setProperty("--tag", d.color);
+    a.group.visible = !d.retired; // nobody lives in a ruin
+    if (d.retired) tag.style.display = "none";
     const name = el("span", "name");
     const nameText = el("b", null, d.label);
     const state = el("em", null, STATE_WORDS.idle);

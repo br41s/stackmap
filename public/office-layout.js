@@ -220,7 +220,8 @@ export function layoutOffice(stack, { agents = OFFICE_AGENTS } = {}) {
     const x = Math.round((PLAZA.x + Math.cos(t) * ringR) * 100) / 100;
     const z = Math.round((PLAZA.z + Math.sin(t) * ringR) * 100) / 100;
     const b = build(x, z, homeR, nearestRoad(terrain, { x, z }, 12));
-    return { agent: a.id, label: a.label, color: a.color, node, reserved: node === null, x, z, style: "home", scale: 1, radius: homeR, ...b };
+    const retired = stack.nodes.find((n) => n.id === node)?.status === "retired";
+    return { agent: a.id, label: a.label, color: a.color, node, reserved: node === null, retired, x, z, style: "home", scale: 1, radius: homeR, ...b };
   });
 
   // projects near the middle of town, big ones first; their services beside them
