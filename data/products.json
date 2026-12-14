@@ -506,7 +506,9 @@
     "Scoring is deterministic (no LLM): price anomaly, historical percentile, savings, stops, duration, cabin, confidence; alert price ceiling per profile (2026-09-30).",
     "Free accounts see one deal and no operator data (2026-10-04); public face with airport landing game, /about and /legal/* owned by Biglobster LLC (2026-10-02).",
     "Monorepo: apps/web, apps/fli-service, packages/{db,shared,normalization,flight-providers,deal-engine,jobs,notifications,config}; ~1009 tests; CI is CircleCI.",
-    "Prod sign-up 503 fixed 2026-10-05 (migration 0005 applied)."
+    "Prod sign-up 503 fixed 2026-10-05 (migration 0005 applied).",
+    "2026-12-08..09: operator-only hotels watchlist (4-5 star hotels pinned from a city search, daily price-calendar job, Telegram 'Open hotel' alert) on its own 60-call SerpApi pool; Ask AI hotel discovery chat added 2026-12-09.",
+    "2026-12-13..14 (origin/main): profiles gain one-way and multi-city (2-3 flights on one ticket) trips, Economy/Premium Economy cabins and short stays, in-place profile editing; new /calendar 'when to go' page (cheapest deal per departure month); deals workspace layout; light theme by day and dark at night from device time; phone tab bar."
    ],
    "status": "live",
    "links": [
@@ -524,7 +526,10 @@
     "/Users/brais/VSCODE/FlyWell/docs/architecture.md",
     "/Users/brais/VSCODE/FlyWell/docs/operations.md",
     "/Users/brais/VSCODE/memories/decisions/flywell.md",
-    "/Users/brais/VSCODE/memories/decisions.md"
+    "/Users/brais/VSCODE/memories/decisions.md",
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)",
+    "git log origin/main FlyWell 2026-12-08..14"
    ],
    "confidence": "verified"
   },
@@ -538,7 +543,8 @@
     "Single long-lived Node process on Coolify (Netcup VPS, since 2026-11-04; Zeabur before); route policy in src/server/route-policy.ts; Drizzle ORM over Postgres.",
     "Free-beta sign-ups (FREE_BETA_SIGNUPS); operator signs in at /login?operator.",
     "Health check was configured in the Zeabur dashboard (2026-10-03); not re-verified on Coolify.",
-    "Rate limits key on the visitor behind Cloudflare: CF-Connecting-IP only when the peer is a Cloudflare range and no CF-Worker header (#62/#63, 2026-11-05)."
+    "Rate limits key on the visitor behind Cloudflare: CF-Connecting-IP only when the peer is a Cloudflare range and no CF-Worker header (#62/#63, 2026-11-05).",
+    "Gains operator pages /hotels and /calendar and routes /api/hotels/**, /api/cron/hotels (same cron token auth as the other webhooks); /status shows the SerpApi hotels pool and latest HOTELS run."
    ],
    "status": "live",
    "links": [
@@ -553,7 +559,8 @@
     "/Users/brais/VSCODE/FlyWell/.env.example",
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
     "FlyWell/README.md (origin/main)",
-    "FlyWell/docs/operations.md (origin/main)"
+    "FlyWell/docs/operations.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
    ],
    "confidence": "verified"
   },
@@ -567,14 +574,16 @@
     "No public domain by design; called only by flywell-web over the Zeabur internal network.",
     "Sorts CHEAPEST, FLI_TOP_N=3 in prod; throttled (8 searches/h, 400 page loads/day, 45 s pause) to stay under Google's abuse detection.",
     "FLI_TRANSPORT=auto uses headless Chromium after Google started gating its RPC behind a browser-signed header (2026-10-01).",
-    "Python (not fli-js) because curl_cffi impersonates a real browser TLS fingerprint."
+    "Python (not fli-js) because curl_cffi impersonates a real browser TLS fingerprint.",
+    "flights library bumped 0.9.0 -> 0.11.1 (dependabot, 2026-12-08)."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/FlyWell/docs/architecture.md",
     "/Users/brais/VSCODE/FlyWell/README.md",
-    "/Users/brais/VSCODE/memories/decisions/flywell.md"
+    "/Users/brais/VSCODE/memories/decisions/flywell.md",
+    "git show 59b2026 (FlyWell)"
    ],
    "confidence": "verified"
   },
@@ -587,13 +596,16 @@
    "details": [
     "Scoring weights and thresholds are data in packages/config; confidence bands widen as observations accrue.",
     "Search targets rotate dates after each answered search (3-day step, slot windows, 3 stay lengths; 2026-10-01).",
-    "Quota guards protect SerpApi budget; alert queue with retry."
+    "Quota guards protect SerpApi budget; alert queue with retry.",
+    "2026-12: packages/hotels (SerpApi Google Hotels client) and hotel job (packages/jobs); isHotelDeal rule: at or below ceiling, else >= 30 nights of history and <= p25 and <= 85% of median. One-way and multi-city targets materialised (no return date / 2-3 segments)."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/FlyWell/README.md",
-    "/Users/brais/VSCODE/memories/decisions/flywell.md"
+    "/Users/brais/VSCODE/memories/decisions/flywell.md",
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "git show 54df335 576f5b9 (FlyWell)"
    ],
    "confidence": "verified"
   },
@@ -750,7 +762,9 @@
     "Oct 2026: IndexNow ping after each deploy (static key file in web/), llms.txt lists most-viewed articles (Umami 28 d), YouTube API Services declared in privacy/terms and YouTube channel link in the footer, pricing/agents-for-rent now sell Product Guide Writer and Product Sheet Writer.",
     "2026-11-05..07: client-IP fix behind Cloudflare; /health reports the commit from Coolify's SOURCE_COMMIT; site now says a named person runs BigLobster; SEO recovery (87 old posts googlebot-noindex, five pillars, 1 post/week cap); steady infographic and content-refresh PRs (#809-#825).",
     "Payments back on Stripe Managed Payments (CEO, 2026-11-14, PRs #845-#849, #853): Stripe/Link is merchant of record, so POST /api/checkout and /api/stripe/webhook returned (removed in #508); card checkout from the agent rental wizard and the BIG landing; only paid sessions count as paid; customer welcome email after payment; Site Launch is sold by invoice, not online. Without STRIPE_SECRET_KEY checkout is 503 and the wizard falls back to email sign-up.",
-    "2026-11-26..29: preview.biglobster.top added as a second domain on the same Coolify app, serving only a gated outreach proposal page (PRs #901-#903); SEO orphan-page guards (build fails on orphan posts, date-neighbour links, 24 off-pillar orphans noindexed); continued infographic/content refreshes."
+    "2026-11-26..29: preview.biglobster.top added as a second domain on the same Coolify app, serving only a gated outreach proposal page (PRs #901-#903); SEO orphan-page guards (build fails on orphan posts, date-neighbour links, 24 off-pillar orphans noindexed); continued infographic/content refreshes.",
+    "2026-12-08..11: EUR charged net of VAT (Stripe tax_behavior exclusive, business with VAT ID pays net), bank transfer hidden unless BANK_TRANSFER=on, Site Launch not sold in Spain; Chat Assistant becomes BYOK with handoff alerts by email (Brevo) plus Chatwoot, privacy pages say the Telegram ping carries no visitor data; Brevo mail on port 2525 with fast timeout; contact test mode for the daily check.",
+    "2026-12-13..14: agents copy says rented agents also work on the customer's own WordPress; self-serve WordPress connect link in the welcome email (see proj-biglobster-connect-link); every subscription agent counts toward the free website offer."
    ],
    "status": "live",
    "links": [
@@ -773,7 +787,8 @@
     "/Users/brais/VSCODE/biglobster/web/llms.txt",
     "/Users/brais/VSCODE/biglobster/OPS.md (origin/main)",
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
-    "git show 1611bb61 (biglobster)"
+    "git show 1611bb61 (biglobster)",
+    "git log origin/main biglobster 2026-12-04..14"
    ],
    "confidence": "verified"
   },
@@ -790,7 +805,8 @@
     "Two CSPs must be edited together (header in src/web.js and meta in base.njk).",
     "Rate limits use CF-Connecting-IP only behind a Cloudflare peer without CF-Worker (#812, 2026-11-05).",
     "Checkout routes returned 2026-11-14: POST /api/checkout (own rate-limit bucket, 20/h) and POST /api/stripe/webhook (signature check, emails the CEO on paid sign-up, cancellation, failed charge; emails the customer once paid). Customer email kept out of webhook logs.",
-    "Host rule for preview.biglobster.top: serves only site/propuesta-preview.html at / plus static assets, 404 for non GET/HEAD, 302 to biglobster.top for other routes, always noindex. Optional PREVIEW_ACCESS_CODE gate (cookie bl_preview, HMAC, 14 days; 8 tries/15 min per IP; /health reports previewGate on|off). Tests: scripts/preview-host.test.mjs."
+    "Host rule for preview.biglobster.top: serves only site/propuesta-preview.html at / plus static assets, 404 for non GET/HEAD, 302 to biglobster.top for other routes, always noindex. Optional PREVIEW_ACCESS_CODE gate (cookie bl_preview, HMAC, 14 days; 8 tries/15 min per IP; /health reports previewGate on|off). Tests: scripts/preview-host.test.mjs.",
+    "Contact API has an authenticated test mode for the daily check; SMTP sends Brevo mail on port 2525 and fails fast on timeout (2026-12-09)."
    ],
    "status": "live",
    "links": [],
@@ -800,7 +816,8 @@
     "/Users/brais/VSCODE/biglobster/Dockerfile",
     "/Users/brais/VSCODE/biglobster/OPS.md",
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
-    "git show 1611bb61 (biglobster)"
+    "git show 1611bb61 (biglobster)",
+    "git show a47327f1 2ef25037 (biglobster)"
    ],
    "confidence": "verified"
   },
@@ -924,7 +941,9 @@
     "1.20-1.27.0 (2026-10-15..17): Cálida site style (site_style key, default empty = Clásico; wizard writes calida), page_index_highlights, services/team cards and FAQ accordions, a 404 page built in the site style; per-turn catalogue search for the WhatsApp bot (/api/knowledge/search); web-chat widget via chat_widget_url and chat_widget_token (Chatwoot).",
     "Package v1.29.1 (origin/main). 2026-11: reference site moved to Coolify at cliente.biglobster.top; Zeabur steps and zbpack.json removed; hosting decided per customer; checkout shipping zones and 'Comprar ahora'; servicios jump buttons and overview/partner cards; CF-Connecting-IP rate-limit fix (src/middleware/client-ip.js, TRUST_PROXY_HOPS=1 on Coolify).",
     "Package v1.30.1 (package.json): opt-in card payment through MONEI's hosted page (#139, 1.30.0; needs MONEI_API_KEY and an https site_url, otherwise unchanged); catalogue hero line derived from payment and shipping config (#140).",
-    "Package v1.31.2 (package.json): #141 checkout asks a delivery address with suggestions from CartoCiudad (IGN) via own GET /api/address/suggest, and the postal code picks the shipping zone (web/postal-region.js); #142 scroll reveal never hides main; #143 a product without a page redirects (302) to its category page, else /productos/."
+    "Package v1.31.2 (package.json): #141 checkout asks a delivery address with suggestions from CartoCiudad (IGN) via own GET /api/address/suggest, and the postal code picks the shipping zone (web/postal-region.js); #142 scroll reveal never hides main; #143 a product without a page redirects (302) to its category page, else /productos/.",
+    "Package v1.37.1 (origin/main, 2026-12-14). 1.32-1.36 (2026-12-06..11): multi-language sites (default language at the root, others under /<code>/, legal pages in German and English with the Spanish text binding), five layouts, panel agent writes every site language, opt-in Basic Auth access gate (SITE_ACCESS_USER/PASSWORD), seeded demo instance, authenticated maintenance test mode for contact and orders, SMTP connect timeout 10 s.",
+    "2026-12-12: v1.37.0 agent manifest endpoint (phase 0 of platform-agnostic agents); 1.36.4/1.36.5 knowledge search ranks whole words and plurals above substrings and matches categories without accents; 1.36.3 chat docs: handoff alerts by email plus Chatwoot app, customer's own OpenRouter key."
    ],
    "status": "live",
    "links": [
@@ -945,7 +964,10 @@
     "/Users/brais/VSCODE/bl-site-package/RELEASE.md (origin/main)",
     "/Users/brais/VSCODE/bl-site-package/README.md (origin/main)",
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
-    "git show 95b5cca (bl-site-package)"
+    "git show 95b5cca (bl-site-package)",
+    "/Users/brais/VSCODE/bl-site-package/package.json (origin/main)",
+    "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)",
+    "git log origin/main bl-site-package 2026-12-06..14"
    ],
    "confidence": "verified"
   },
@@ -961,7 +983,9 @@
     "Email via SMTP settings (SMTP_HOST etc.); passenger-startup.cjs supports Passenger hosts.",
     "Serves a 404 page built from the site template (src/not-found.js, 1.27.0). GET /api/knowledge/search?q= (Bearer KNOWLEDGE_API_TOKEN) gives the WhatsApp bot real products per turn (1.25.0-1.25.1).",
     "POST /api/reservations accepts payment_method 'card' (redirect to MONEI); POST /api/monei/callback verifies MONEI-Signature (HMAC-SHA256 over the raw body), checks payment id, amount and currency, idempotent through paid_at; reservation emails in src/mail/reservation-mails.js.",
-    "GET /api/address/suggest?q= proxies CartoCiudad (src/api/address.js) so the browser never calls a third party; the address is stored on the reservation and reaches owner/customer emails and the panel order card. Unknown/hidden product URLs 302 to their category (4edcbbb)."
+    "GET /api/address/suggest?q= proxies CartoCiudad (src/api/address.js) so the browser never calls a third party; the address is stored on the reservation and reaches owner/customer emails and the panel order card. Unknown/hidden product URLs 302 to their category (4edcbbb).",
+    "GET /api/agent/v1/manifest (Bearer panel auth, src/api/agent.js, v1.37.0): contract version, live languages, which pages are real, catalogue and fixed capabilities (revisions, translations, buy buttons, test mode, publish modes) for platform adapters; booleans and labels only.",
+    "Blog API reports each post's public URL (#157). Opt-in site Basic Auth gate leaves /api/* and the panel outside it except POST /api/setup/complete. Maintenance test mode: test:true with the panel JWT validates and mails only the owner with a TEST: subject, writes nothing."
    ],
    "status": "live",
    "links": [],
@@ -971,7 +995,9 @@
     "/Users/brais/VSCODE/bl-site-package/.env.example",
     "/Users/brais/VSCODE/bl-site-package/fleet/README.md",
     "git show 49b4c72 and 8301f90 in /Users/brais/VSCODE/bl-site-package",
-    "git show 95b5cca (bl-site-package)"
+    "git show 95b5cca (bl-site-package)",
+    "/Users/brais/VSCODE/bl-site-package/src/api/agent.js (origin/main)",
+    "git show d07ea36 ef5aa8f 44dc947 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -982,13 +1008,15 @@
    "parent": "proj-bl-site-package",
    "summary": "Out-of-process Eleventy rebuild into two build slots with an atomically swapped _site symlink.",
    "details": [
-    "Introduced v1.8.5 (PR #83) after Shoroban's ~14.5k-page in-process rebuild froze the API for ~30s after each owned sheet write."
+    "Introduced v1.8.5 (PR #83) after Shoroban's ~14.5k-page in-process rebuild froze the API for ~30s after each owned sheet write.",
+    "2026-12-12 (1.36.6): every build writes its own _site.<pid>.<time> directory and publishes through a per-build temp link, after two overlapping processes left shoroban.com serving a half-built site (all pages 404). This supersedes the two fixed build slots described above."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/bl-site-package/CLAUDE.md",
-    "/Users/brais/VSCODE/memories/decisions/bl-site-package.md"
+    "/Users/brais/VSCODE/memories/decisions/bl-site-package.md",
+    "git show c8ba8b2 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -1000,7 +1028,8 @@
    "summary": "Panel assistant that drafts posts and page content through OpenRouter using the customer's own key; default model openai/gpt-oss-120b (paid).",
    "details": [
     "Chat route rate-limited to protect the customer's BYOK credit; agents can publish posts and product sheets directly (no review gate).",
-    "Default model is paid openai/gpt-oss-120b since 2026-10-09 (was free gpt-oss-20b); free models are a fallback on 429/402. Model is chosen in the panel (ai_model row); CONTENT_AGENT_MODEL is not read."
+    "Default model is paid openai/gpt-oss-120b since 2026-10-09 (was free gpt-oss-20b); free models are a fallback on 429/402. Model is chosen in the panel (ai_model row); CONTENT_AGENT_MODEL is not read.",
+    "Panel agent writes every site language (1.34, #152); Chat docs (1.36.3) say the customer's own OpenRouter key is used and handoff alerts go by email plus the Chatwoot app."
    ],
    "status": "live",
    "links": [],
@@ -1008,7 +1037,8 @@
     "/Users/brais/VSCODE/bl-site-package/CLAUDE.md",
     "/Users/brais/VSCODE/bl-site-package/README.md",
     "/Users/brais/VSCODE/bl-site-package/src/api/chat.js",
-    "/Users/brais/VSCODE/memories/decisions/bl-site-package.md"
+    "/Users/brais/VSCODE/memories/decisions/bl-site-package.md",
+    "git show 4de9849 bef50ca (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -1055,7 +1085,8 @@
    "details": [
     "Two entries today: blcliente (reference, host coolify, manual driver, cliente.biglobster.top) and shoroban-prod (production, Plesk Passenger, manual driver). shoroban.com was not deployed as of 2026-11-05.",
     "Continuous checking is done by the Hermes maintenance agent with per-profile credentials; rollout-log.jsonl records first-seen versions.",
-    "Shoroban staging retired 2026-09-19; validation is the shared unconfigured instance."
+    "Shoroban staging retired 2026-09-19; validation is the shared unconfigured instance.",
+    "fleet-check counts the access gate's 401 as up, not down (#159, 2026-12-11)."
    ],
    "status": "live",
    "links": [],
@@ -1064,7 +1095,8 @@
     "/Users/brais/VSCODE/bl-site-package/fleet/manifest.json",
     "/Users/brais/VSCODE/memories/decisions/bl-site-package.md",
     "/Users/brais/VSCODE/bl-site-package/fleet/manifest.json (origin/main)",
-    "/Users/brais/VSCODE/memories/decisions/workspace.md"
+    "/Users/brais/VSCODE/memories/decisions/workspace.md",
+    "git show dc8a2f2 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -1432,15 +1464,17 @@
    "label": "SerpApi",
    "kind": "external",
    "parent": "layer-external",
-   "summary": "Google Flights engine used by FlyWell for deal confirmation (250 free searches/month).",
+   "summary": "Google Flights and Google Hotels engine used by FlyWell (250 free searches/month): flight deal confirmation plus the hotels watchlist.",
    "details": [
-    "Quota guarded by SERPAPI_MONTHLY_QUOTA."
+    "Quota guarded by SERPAPI_MONTHLY_QUOTA.",
+    "Monthly pool split since 2026-12-08: 130 confirmation / 40 recheck escalation / 60 hotels / 20 buffer (was 170/60/-/20)."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/FlyWell/README.md",
-    "/Users/brais/VSCODE/FlyWell/.env.example"
+    "/Users/brais/VSCODE/FlyWell/.env.example",
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)"
    ],
    "confidence": "verified"
   },
@@ -1569,6 +1603,165 @@
    "links": [],
    "sources": [
     "git show 95b5cca (bl-site-package)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "proj-flywell-hotels",
+   "label": "Hotels watchlist",
+   "kind": "tool",
+   "parent": "proj-flywell",
+   "summary": "Operator-only watchlist of hand-pinned 4-5 star hotels: city search, link/Maps lookup, daily 120-day price calendar per hotel, deal rule and Telegram alert.",
+   "details": [
+    "Pinned hotels refreshed one per daily HOTELS job run (calendar + up to 2 exact-stay quotes + rating refresh, <= 4 SerpApi calls); a free account never sees /hotels or causes a provider call.",
+    "Recent rating from star-count snapshots; below 4.3 on >= 5 reviews holds alerts. Free details (photos, amenities, map) stored as jsonb (migration 0009); hostel-like names hidden; 'likely new' badge on search cards (2026-12-09).",
+    "Hotel lookup reverse-geocodes via OpenStreetMap Nominatim; map tiles from Esri (keyless)."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)",
+    "/Users/brais/VSCODE/memories/decisions/flywell.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "proj-flywell-hotels-cron",
+   "label": "FlyWell hotels cron",
+   "kind": "cron-job",
+   "parent": "proj-flywell",
+   "summary": "cron-job.org job meant to POST /api/cron/hotels daily with the X-FlyWell-Cron-Token header.",
+   "details": [
+    "Documented as step 5b of operations.md (2026-12-08); that the job was actually created on cron-job.org was not verified."
+   ],
+   "status": "unknown",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "id": "proj-flywell-hotel-chat",
+   "label": "Ask AI hotel discovery",
+   "kind": "agent",
+   "parent": "proj-flywell",
+   "summary": "Chat on /hotels: SearXNG searches first, an OpenCode Go model (deepseek-v4.1-flash by default, HOTEL_CHAT_MODEL overrides) reads numbered results and suggests hotels with real links; Check & pin sends one to the watchlist.",
+   "details": [
+    "Grounding in code: suggestions without a valid source number are dropped (max 6). Provider failures answer 503 with distinct codes, never 502/504.",
+    "Optional: without OPENCODE_API_KEY and SEARXNG_URL it answers 503 NOT_CONFIGURED. Chatting costs no SerpApi call. The Go quota is shared with the operator's code delegation."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "proj-flywell-searxng",
+   "label": "SearXNG (hotel search)",
+   "kind": "service",
+   "parent": "proj-flywell",
+   "summary": "Self-hosted SearXNG instance with no public domain, reached over the internal network through SEARXNG_URL; feeds Ask AI.",
+   "details": [
+    "Needs search.formats [html, json] and a server.secret_key. Docs say it is deployed on Coolify; which Coolify project was not checked."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "ext-opencode-go",
+   "label": "OpenCode Go",
+   "kind": "external",
+   "parent": "layer-external",
+   "summary": "Model subscription endpoint (Bearer key plus x-opencode-session header) used by FlyWell's Ask AI; also the plan behind Brais's code delegation.",
+   "details": [
+    "OpenCode free models answer only inside the OpenCode CLI (403 elsewhere), so FlyWell uses the Go plan."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "proj-flywell-calendar",
+   "label": "When-to-go calendar",
+   "kind": "tool",
+   "parent": "proj-flywell",
+   "summary": "Owner page /calendar: 12-month strip with the cheapest active deal per departure month and profile chips; rows open in the deals workspace.",
+   "details": [
+    "Shipped 2026-12-14 (commit c383ffc on origin/main)."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "git show c383ffc (FlyWell)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "proj-bl-site-package-agent-manifest",
+   "label": "Agent manifest endpoint",
+   "kind": "tool",
+   "parent": "proj-bl-site-package",
+   "summary": "GET /api/agent/v1/manifest: reference implementation of the platform-neutral SiteAPI v1 manifest that Hermes site adapters return.",
+   "details": [
+    "Phase 0, v1.37.0 (2026-12-12), no public HTML change. The consumer in hermes-sandbox was not verified, so no edge points at it."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/bl-site-package/src/api/agent.js (origin/main)",
+    "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)"
+   ],
+   "confidence": "verified"
+  },
+  {
+   "id": "proj-platform-agnostic-agents",
+   "label": "Platform-agnostic agents (WordPress first)",
+   "kind": "project",
+   "parent": "proj-bl-site-package",
+   "summary": "Plan to make BigLobster's rented agents work on any customer CMS: one SiteAPI contract, per-platform adapters in Hermes and a self-serve connect page.",
+   "details": [
+    "Design in bl-site-package docs/platform-agnostic-agents.md; decisions by Brais 2026-12-12; spans hermes-sandbox, bl-site-package and biglobster.",
+    "Phase 0 built (manifest endpoint). Phase 1 first slice (2026-12-13, hermes-sandbox): WordPress adapter publishing posts and media with an Application Password; Content Gap Hunter only; pages read-only.",
+    "Still to do in phase 1: /conectar page (platform detection, WordPress authorize flow, OpenRouter PKCE), SEO On-Site and Maintenance on WordPress, scoped agent tokens. Phase 2 plans Shopify.",
+    "Do not read this as live for customers: the doc says nothing customer-visible changed on 2026-12-13, though biglobster copy and checkout links for WordPress shipped from 2026-12-13 (see proj-biglobster-connect-link)."
+   ],
+   "status": "planned",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "proj-biglobster-connect-link",
+   "label": "WordPress connect link",
+   "kind": "tool",
+   "parent": "proj-biglobster",
+   "summary": "src/connect-link.js mints a signed link to Hermes' /conectar page for paid orders whose agents can run on WordPress; sent in the welcome email.",
+   "details": [
+    "Token signed like hermes_cli/bl_connect/order_link.py (shared secret BL_RENTAL_WEBHOOK_SECRET; off when unset; HERMES_CONNECT_URL overrides the base URL). Not sent for the free-website pack.",
+    "Mixed orders (e.g. Chat Assistant, Product Sheet Writer) get the link for the WordPress-capable agents; the others are named as activated by us within 24 business hours. Link also carries lang and a manual list of SKUs (Off-Site GEO Scout stays manual).",
+    "The /conectar page itself lives in Hermes and was not read here; the platform-agnostic design lists it as still to do, so its readiness is unverified."
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/VSCODE/biglobster/src/connect-link.js",
+    "git show 74e2e8d0 fd489a75 f3a224b8 (biglobster)"
    ],
    "confidence": "from-docs"
   }
@@ -2742,6 +2935,163 @@
     "git show 1611bb61 (biglobster)"
    ],
    "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-web",
+   "target": "proj-flywell-hotels",
+   "kind": "depends-on",
+   "label": "operator /hotels pages and hotel job",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-hotels",
+   "target": "ext-serpapi",
+   "kind": "calls",
+   "label": "Google Hotels searches from the 60-call hotels pool",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-hotels",
+   "target": "ext-telegram",
+   "kind": "notifies",
+   "label": "hotel deal alert (\"Open hotel\")",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "ext-cron-job-org",
+   "target": "proj-flywell-hotels-cron",
+   "kind": "controls",
+   "label": "schedules the webhook call",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "source": "proj-flywell-hotels-cron",
+   "target": "proj-flywell-web",
+   "kind": "calls",
+   "label": "POST /api/cron/hotels",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "source": "proj-flywell-web",
+   "target": "proj-flywell-hotel-chat",
+   "kind": "depends-on",
+   "label": "POST /api/hotels/discover",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-hotel-chat",
+   "target": "proj-flywell-searxng",
+   "kind": "calls",
+   "label": "web search over internal network (SEARXNG_URL)",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-hotel-chat",
+   "target": "ext-opencode-go",
+   "kind": "uses-model",
+   "label": "deepseek-v4.1-flash via Go endpoint",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-hotel-chat",
+   "target": "proj-flywell-hotels",
+   "kind": "writes",
+   "label": "Check & pin adds a suggestion to the watchlist",
+   "sources": [
+    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-flywell-web",
+   "target": "proj-flywell-calendar",
+   "kind": "depends-on",
+   "label": "/calendar page",
+   "sources": [
+    "git show c383ffc (FlyWell)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-platform-agnostic-agents",
+   "target": "proj-bl-site-package-agent-manifest",
+   "kind": "depends-on",
+   "label": "phase 0: capability manifest",
+   "sources": [
+    "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-platform-agnostic-agents",
+   "target": "hermes-bl-site-tools",
+   "kind": "configures",
+   "label": "bl_site_* tools become site_* with per-platform adapters (planned)",
+   "sources": [
+    "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-biglobster-web",
+   "target": "proj-biglobster-connect-link",
+   "kind": "depends-on",
+   "label": "welcome email after Stripe payment",
+   "sources": [
+    "git show 74e2e8d0 (biglobster)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-biglobster-connect-link",
+   "target": "hermes",
+   "kind": "routes-to",
+   "label": "link to /conectar on Hermes",
+   "sources": [
+    "git show 74e2e8d0 (biglobster)"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-biglobster-connect-link",
+   "target": "proj-platform-agnostic-agents",
+   "kind": "depends-on",
+   "label": "needs the WordPress adapter and /conectar page",
+   "sources": [
+    "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)"
+   ],
+   "confidence": "inferred"
   }
  ]
 }
