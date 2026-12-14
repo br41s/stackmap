@@ -7,7 +7,7 @@
    "parent": "layer-agents",
    "summary": "Brais's production fork of NousResearch/hermes-agent, run as the COO/control plane for BigLobster and its customers: one multiplexed gateway, a profile per customer, cron-driven content agents, a PR auditor and an incident watcher.",
    "details": [
-    "Fork of NousResearch/hermes-agent (MIT); UPSTREAM_VERSION v0.23.4 (merged 2026-11-25 via #555 and deployed, panel 0.23.4; v0.22.5 recorded 2026-10-23, upstream renumbered from v2026.9.24); repo br41s/hermes-sandbox",
+    "Fork of NousResearch/hermes-agent (MIT); UPSTREAM_VERSION v0.23.6 (recorded as merged 2026-12-07, cf805292; deploy of it not checked; v0.23.4 was merged 2026-11-25 via #555 and deployed; v0.22.5 recorded 2026-10-23, upstream renumbered from v2026.9.24); repo br41s/hermes-sandbox",
     "A customer or project is a Hermes profile (native profiles; no custom namespacing layer)",
     "One container: Coolify app on a Netcup VPS in Nuremberg (project hermes-eu), moved off Zeabur 2026-11-05 (EU residency for GDPR; clears a Spanish Plesk geo-block); earlier Zeabur Frankfurt from 2026-07-22, Jakarta before",
     "Panel at hermes.biglobster.top (Nous OAuth); webhooks at hook.biglobster.top; Telegram forum supergroup with one topic per profile; CEO-only access",
@@ -15,7 +15,9 @@
     "Two invariants: per-conversation prompt caching is sacred; core is a narrow waist (capability goes in plugins/skills)",
     "Deploy as rarely as possible (owner's rule 2026-10-01): every deploy restarts the gateway",
     "2026-11-17: Hermes no longer uses Buzz (#537, 12 BUZZ env vars removed from the Coolify app; gateway runs Telegram, webhook and api_server); the Buzz plugin code stays inert",
-    "2026-11-18: every profile, team included, stays on OpenRouter only; 2026-11-21: client data bar is GDPR, not EU-only processing"
+    "2026-11-18: every profile, team included, stays on OpenRouter only; 2026-11-21: client data bar is GDPR, not EU-only processing",
+    "2026-12-10 rule (Brais): BigLobster capability never patches an upstream file; new tools, hooks, routes and commands go in bundled plugins through upstream's plugin API (bl-site rental tools, memory curator and phone-harness already do). Plan in ops/upstream-decoupling.md",
+    "2026-12-13: also runs Ali, the phone receptionist stack (voz/), beside the gateway but outside Coolify"
    ],
    "status": "live",
    "links": [
@@ -34,7 +36,9 @@
     "memories/decisions/hermes.md",
     "hermes-sandbox/BIGLOBSTER_SETUP.md",
     "hermes-sandbox/ops/README.md",
-    "memories/decisions/workspace.md"
+    "memories/decisions/workspace.md",
+    "hermes-sandbox/ops/upstream-decoupling.md",
+    "hermes-sandbox/voz/README.md"
    ],
    "confidence": "verified"
   },
@@ -50,7 +54,10 @@
     "AGENTS.md is upstream's dev guide (read per section); CLAUDE.md is fork-specific and inert to the Hermes runtime",
     "Fork workflows: ghcr-publish.yml, shorts-studio.yml, infographic-check.yml, osv-scanner.yml, upstream-drift.yml (most others are upstream's)",
     "Dependency alerts triaged to zero crit/high on 2026-09-18 (242 -> 22); osv-scanner.toml is a decision log",
-    "Branch protection on main (Brais, 2026-11-05): requires only the `All required checks pass` gate job, not strict; admins can bypass; no force-push or deletion. Auto-merge had merged #513 before its tests finished"
+    "Branch protection on main (Brais, 2026-11-05): requires only the `All required checks pass` gate job, not strict; admins can bypass; no force-push or deletion. Auto-merge had merged #513 before its tests finished",
+    "Newer fork-only dirs: voz/ (phone receptionist), explorador/, model_watch/, plugins/ (bundled, auto-loaded), social/, speech/",
+    "2026-12-10 decision: capability goes in plugins, not upstream files (upstream-decoupling wave plan; 240 upstream files were patched, the cause of ~44 conflicts per merge)",
+    "2026-12-06: local tests run through scripts/run_tests.sh (just test); CI runs only the tests a PR can affect"
    ],
    "status": "live",
    "links": [
@@ -65,7 +72,9 @@
     "hermes-sandbox/.github/workflows/",
     "memories/decisions/hermes.md",
     "memories/decisions/hermes.md",
-    "memories/decisions/workspace.md"
+    "memories/decisions/workspace.md",
+    "hermes-sandbox/ops/upstream-decoupling.md",
+    "hermes-sandbox/ops/local-tests.md"
    ],
    "confidence": "verified"
   },
@@ -631,7 +640,11 @@
     "Cost (#465): reference prefix byte-identical between turns so providers cache it, provider.sort=price under deny; measured about 0.0003 $/turn after caching",
     "Sold as the agent-chat-assistant rental at 29.99 EUR/month (decision 2026-10-18; the earlier EUR 49 plan is superseded). Next: connect BigLobster's own WhatsApp number to Chatwoot (runbook ONBOARDING-WHATSAPP.md in bl-site-package)",
     "2026-11-05 (#512): a greeting never hands off to a person. Shoroban's visitor \"hola\" got a model_cannot_answer escalation and a Telegram alert; small talk now skips handoff and the catalogue search, keeps the model reply or a fixed one, and history holds only what the visitor saw",
-    "The 2026-11-05 Coolify deploy (sha-5b3f28f02) includes #512 and the earlier deny change; the host volume backup dumps Chatwoot (Postgres, Redis, storage) on the Netcup host, so Chatwoot is now there (inferred from the script); where the bot service itself runs was not re-checked"
+    "The 2026-11-05 Coolify deploy (sha-5b3f28f02) includes #512 and the earlier deny change; the host volume backup dumps Chatwoot (Postgres, Redis, storage) on the Netcup host, so Chatwoot is now there (inferred from the script); where the bot service itself runs was not re-checked",
+    "2026-12-01: Chatwoot also has Messenger and Instagram inboxes and the bot answers all four channels (web chat, WhatsApp, Messenger, Instagram); Meta App Review for the public still pending at that date",
+    "2026-12-03: one follow-up per quiet lead about 23 h after their last message (WhatsApp, Messenger, Instagram; never web chat; opt-in per account)",
+    "Phone line (voz): the bot also serves Ali's webhooks: /voice/call-ended (call note by e-mail to the customer), /voice/order (phone orders), /voice/catalog-search and /voice/pre-call (caller memory as private [voz] Chatwoot notes, opt-in voiceMemory)",
+    "2026-12-13: business rules for BigLobster live in one file (scripts/whatsapp-lead-bot/negocio/biglobster.md) that both the bot and Ali's prompt are built from; a per-customer knowledgeUrl lets non-bl-site customers (WordPress) feed it from Hermes's /api/bl/knowledge, Bearer CHAT_KNOWLEDGE_TOKEN per profile"
    ],
    "status": "live",
    "links": [],
@@ -642,7 +655,9 @@
     "hermes-sandbox/scripts/whatsapp-lead-bot/src/assistant.js",
     "memories/decisions/hermes.md",
     "hermes-sandbox/scripts/whatsapp-lead-bot/src/policy.js",
-    "memories/decisions/workspace.md"
+    "memories/decisions/workspace.md",
+    "hermes-sandbox/ops/chat-assistant-wordpress.md",
+    "hermes-sandbox/voz/README.md"
    ],
    "confidence": "from-docs"
   },
@@ -888,7 +903,8 @@
     "2026-10-13: the runaway signal pages on the forced max-iteration request message (not on the call count); a run that ended cron_complete with a real report stays silent even at 85-89 iterations",
     "2026-11-05 (#513): watcher text points at Coolify and Netcup instead of Zeabur",
     "Dependency alerts (#502): the photon sidecar lock is tiered (it is npm ci'd into the image and fetches sender-chosen URLs) and uv.lock packages are split by image membership: only those reachable from hermes-agent plus the Dockerfile's baked extras are \"runtime (production image)\", the rest \"runtime (on-demand install, not in image)\"",
-    "2026-10-28 CVE bumps: undici 6.29.1 / 7.30.1 (#501), msgpack 1.2.3 (#500); vendored Node/npm undici recorded as an osv-scanner blind spot (#504); 22 stale min-release-age excludes dropped (#503)"
+    "2026-10-28 CVE bumps: undici 6.29.1 / 7.30.1 (#501), msgpack 1.2.3 (#500); vendored Node/npm undici recorded as an osv-scanner blind spot (#504); 22 stale min-release-age excludes dropped (#503)",
+    "2026-12 new signals: BigLobster phone unreachable, battery <=30% or storage <10% (incidents/phone_health.py; the sweep runs adb connect, which also heals a dropped link); a Coolify app lagging its git branch (incidents/app_drift.py, reads a host-cron snapshot of Coolify deployments, Hermes holds no Coolify credential)"
    ],
    "status": "live",
    "links": [],
@@ -897,7 +913,9 @@
     "memories/decisions/hermes.md",
     "hermes-sandbox/ops/security/dependency-alert-triage.md",
     "hermes-sandbox/tasks/self-remediation-loop.md",
-    "hermes-sandbox/tests/test_laptop_backup_incident.py"
+    "hermes-sandbox/tests/test_laptop_backup_incident.py",
+    "hermes-sandbox/incidents/phone_health.py",
+    "hermes-sandbox/incidents/app_drift.py"
    ],
    "confidence": "verified"
   },
@@ -1069,7 +1087,8 @@
     "Canary for the stage 3 job moves (moved to the biglobster store 2026-10-02; first run 03:00 +07:00 lost its start ping, fixed in #388)",
     "2026-10-17 (a47b0c298b): prompt lists our accounts and SocialBot's EXCLUDED/PAUSED platforms (mirror of fizz agents/socialbot.prompt.md; change both together), bars any platform pitched in the last 21 days (PLATFORM_COOLDOWN, each subreddit its own), prefers niche crawlable communities, writes LEDGER lines, and every Monday adds a 'Community to join this week' section that SocialBot turns into a 'crear cuenta' item for Brais",
     "2026-10-18 (#478): may pick Reddit threads it cannot open (reddit.com blocked the old Zeabur host; not re-checked from Netcup) when a search result shows subreddit, title and a date within 30 days; briefs are marked Status: UNVERIFIED and SocialBot checks them with the brand's Reddit session. Delivery goes to the Buzz #geo channel for SocialBot (docs #468/#469); the briefs' Buzz delivery needs the primary profile route",
-    "2026-11-17 (#537): kept paused since 2026-11-02; delivers to Telegram only, the Buzz canvas-copy jobs were deleted and the geo-scout:biglobster:buzz route removed; exclusion list is now profiles/biglobster/geo-scout/exclusiones.md, kept by hand; Reddit never picked (SocialBot gone)"
+    "2026-11-17 (#537): kept paused since 2026-11-02; delivers to Telegram only, the Buzz canvas-copy jobs were deleted and the geo-scout:biglobster:buzz route removed; exclusion list is now profiles/biglobster/geo-scout/exclusiones.md, kept by hand; Reddit never picked (SocialBot gone)",
+    "2026-12-13: can also work on WordPress customers (feat #631)"
    ],
    "status": "unknown",
    "links": [],
@@ -1077,7 +1096,8 @@
     "hermes-sandbox/offsite-geo/geo-scout.prompt",
     "hermes-sandbox/ops/multiplex-stage3-plan.md",
     "hermes-sandbox/BIGLOBSTER_SETUP.md",
-    "memories/decisions/hermes.md"
+    "memories/decisions/hermes.md",
+    "hermes-sandbox/CLAUDE.md"
    ],
    "confidence": "from-docs"
   },
@@ -1294,14 +1314,18 @@
    "details": [
     "Shoroban job 5e971f9f3bf6 pinned to tencent/hy3",
     "Own bl_site_health toolset kept apart from the publish path",
-    "Monthly report comes from report_due on the same daily run"
+    "Monthly report comes from report_due on the same daily run",
+    "2026-12-13: runs on WordPress too (wordpress-maintenance.prompt); daily report and monthly summary e-mails go out from Hermes's own Brevo SMTP account (MAINT_SMTP_* in the service env only, MAINT_SMTP_PASSWORD stripped from child processes) to the profile's MAINT_REPORT_EMAIL, OPERATOR_EMAIL in blind copy",
+    "Daily live tests (replaced the monthly contact-form probe): a TEST lead and TEST order through the client's own site (bl-site-package >= 1.32.0 test mode); job pinned to the client's timezone"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "hermes-sandbox/scripts/provision_bl_client.py",
     "hermes-sandbox/AGENT_RENTAL_SETUP.md",
-    "memories/decisions/hermes.md"
+    "memories/decisions/hermes.md",
+    "hermes-sandbox/maintenance/wordpress-maintenance.prompt",
+    "hermes-sandbox/CLAUDE.md"
    ],
    "confidence": "from-docs"
   },
@@ -1524,7 +1548,8 @@
     "The social toolset is off by default in every other session (_DEFAULT_OFF_TOOLSETS, #524); only this job names it",
     "First diary run records a baseline of entries SocialBot already spread; every comment gets a reply except spam/bots, which are skipped (Brais, 2026-11-14)",
     "Metrics table goes to the Buzz Media Forgery channel (SOCIAL_METRICS_BUZZ_CHANNEL), where Guionista reads it",
-    "2026-11-17 (#537): metrics_daily's FB/IG table is now pasted in the Telegram report; the Buzz Media Forgery delivery above no longer applies"
+    "2026-11-17 (#537): metrics_daily's FB/IG table is now pasted in the Telegram report; the Buzz Media Forgery delivery above no longer applies",
+    "2026-12-02: social_inbox gains a dm action: a comment with a keyword (SOCIAL_DM_KEYWORDS) gets Meta's one private reply, sent with the BigLobster Chat Meta app token"
    ],
    "status": "dry-run",
    "links": [],
@@ -1559,6 +1584,152 @@
     "hermes-sandbox/docker/profiles/team/SOUL.md",
     "memories/decisions/hermes.md",
     "hermes-sandbox/BIGLOBSTER_SETUP.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-voz",
+   "label": "Voz — Ali (AI phone receptionist)",
+   "kind": "service",
+   "parent": "hermes",
+   "summary": "Phase 0 AI phone line for BigLobster: Dograh (self-hosted) plus Asterisk on the Netcup host, outside Coolify; Ali answers calls, takes notes and phone orders, and routes to a person.",
+   "details": [
+    "voz/ in hermes-sandbox: Dograh v1.53.0 + Asterisk 22 via docker compose in /opt/voz, started by hand; Hermes deploys do not touch it. README states it is not production (no HA, no automatic backups)",
+    "Inbound lines: Twilio (Function routes to the SIP endpoint; Frankfurt edge since 2026-12-12) and optional Zadarma; unanswered calls fall to a Twilio voicemail bin",
+    "Agent: 'Recepción BigLobster'; prompt built by voz/agents/build_prompt.py from voz/agents/biglobster/prompt.md plus the shared business rules file; v21 published 2026-12-13, v22 (Ali gives the whole catalogue in three groups) merged and recorded as published the same day",
+    "Since 2026-12-13 the number routes to flow 2 'Ali Gemini Live (prueba)' (realtime, Gemini Live); flow 1 (Azure STT + Google TTS + gpt-oss-120b via OpenRouter) is the fallback. The Gemini key was on the free plan, to be replaced by a billed key before real customer calls",
+    "Speech: Azure Speech in germanywestcentral, Google Chirp 3 HD TTS; patched Dograh image adds automatic Spanish/English switching and caller-country greeting",
+    "After each call: QA note webhook emails the customer owner via the lead bot; phone orders via registrar_pedido; opt-in caller memory (private [voz] Chatwoot notes, prompt v19 from 2026-12-13); a forget request is honoured (voz/olvido, daily)",
+    "Weekly learning loop and a call simulator with scripted callers and a judge (voz/sim)",
+    "Whether real customer calls are flowing was not checked; status marked dry-run on that basis"
+   ],
+   "status": "dry-run",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/voz/README.md",
+    "hermes-sandbox/voz/compose.yml",
+    "hermes-sandbox/voz/agents/build_prompt.py",
+    "hermes-sandbox/voz/sim/README.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-voz-learning-loop",
+   "label": "Ali weekly learning loop",
+   "kind": "cron-job",
+   "parent": "hermes-profile-default",
+   "summary": "Weekly no-agent Hermes job ('Ali — aprendizaje semanal') that scores the week's calls, has a tool-less model propose at most five anchored prompt edits and reports numbered lessons to Telegram.",
+   "details": [
+    "Host systemd timer (Sundays 20:00 UTC) runs voz/learning/extraer_semana.py, which reads the week's calls from Dograh read-only and masks phones, names and e-mails before they leave the voice stack",
+    "Seeded every boot by cont-init section 5j (voz_learning.sh, hermes cron '0 9 * * 1'); never opens PRs or touches Dograh",
+    "Uses its own OpenRouter key (the chat-and-calls key), pinned into the main .env on every boot and stripped from child processes (2026-12-13, #637, #640)",
+    "Live schedule state in the Coolify app not checked"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/voz/learning/extraer_semana.py",
+    "hermes-sandbox/voz/learning/analizar_semana.py",
+    "hermes-sandbox/docker/cont-init.d/03-biglobster-config"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-phone-harness",
+   "label": "phone-harness (BigLobster Galaxy A07)",
+   "kind": "tool",
+   "parent": "hermes-profile-default",
+   "summary": "Catalog plugin giving agents one tool, phone_exec, to drive the dedicated BigLobster Samsung phone over adb across Tailscale.",
+   "details": [
+    "Since 2026-12-01: plugin pinned at 549d300 (phone-harness 0.3.3), default profile; adb ships in the image (#561); container reaches the phone through the Netcup host's tailnet; boot reconnects via HERMES_PHONE_ADB_ADDR (#563)",
+    "Every phone_exec asks for approval ('this session' only); the phone toolset is off for every cron job except the ones that name it, today only the Explorador",
+    "Phone carries no personal or banking accounts; the incident watcher alerts when it is offline, low on battery or storage",
+    "Runbook ops/phone.md"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/ops/phone.md",
+    "hermes-sandbox/incidents/phone_health.py",
+    "memories/decisions/hermes.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-agent-explorador",
+   "label": "Explorador — BigLobster",
+   "kind": "agent",
+   "parent": "hermes-profile-default",
+   "summary": "Autonomous cron agent (since 2026-12-04) that finds directories and communities to list BigLobster in, studies success cases and trends, works its own kanban board and may drive the phone.",
+   "details": [
+    "Job created by scripts/setup_explorador_job.py, default schedule four times a day (0 9,13,17,21); prompt explorador/explorador.prompt",
+    "Approval tiers: LOW and MEDIUM actions (including one e-mail to a directory's own address to request a listing, Brais 2026-12-05) it does and reports; HIGH actions go to a review column for Brais and Claude Code",
+    "Kanban board 'explorador'; boot forces kanban.auto_decompose off so triage cards are never split into tasks for other profiles",
+    "Live job state not checked"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/explorador/explorador.prompt",
+    "hermes-sandbox/scripts/setup_explorador_job.py",
+    "hermes-sandbox/BIGLOBSTER_SETUP.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-maintenance-daily-check",
+   "label": "BigLobster daily site check",
+   "kind": "cron-job",
+   "parent": "hermes-profile-default",
+   "summary": "No-agent daily Hermes job that checks biglobster.top (pages, /health flags, WhatsApp/phone links, authenticated test submission) and posts one Telegram message.",
+   "details": [
+    "maintenance/biglobster_daily_check.py, seeded by cont-init as biglobster_daily_check.sh; cron '30 5 * * *' per the seed comment; delivers to the Hermes Telegram forum",
+    "Added 2026-12 (9d035238b); live state not checked"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/maintenance/biglobster_daily_check.py",
+    "hermes-sandbox/docker/cont-init.d/03-biglobster-config"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-model-watch",
+   "label": "Model watch",
+   "kind": "cron-job",
+   "parent": "hermes-profile-default",
+   "summary": "Weekly no-agent job (Mondays 08:00) that checks every model we use against OpenRouter's catalog and reports updates, warnings and suggestions to Telegram.",
+   "details": [
+    "model_watch/watch.py; same-family cheaper-or-equal upgrades apply automatically, dearer ones are reported, other-family candidates are only suggested (Brais rule 2026-11-21); candidates need a Zero-Data-Retention endpoint",
+    "Also runs on Brais's Mac against the OpenCode model chains; boot runs 'model_watch apply-pins'; since 2026-12 it compares by intelligence index and lists new models"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/ops/model-watch.md",
+    "hermes-sandbox/model_watch/watch.py",
+    "hermes-sandbox/docker/cont-init.d/03-biglobster-config"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-wordpress-adapter",
+   "label": "WordPress site adapter",
+   "kind": "tool",
+   "parent": "hermes",
+   "summary": "Lets a profile with SITE_PLATFORM=wordpress publish to a customer's own WordPress through its REST API, so rental agents are no longer bl-site-only.",
+   "details": [
+    "tools/site_adapters/wordpress.py and wordpress_publish.py: Application Password sign-in (WP_USERNAME / WP_APP_PASSWORD), https only, posts created or edited only if the agent wrote them; phase 1 landed 2026-12 (01facaa1d)",
+    "2026-12-13: the Chat Assistant, GEO Scout, SEO, infographic and Maintenance agents also work on WordPress; knowledge served at /api/bl/knowledge; 404 redirects auto-enable on an exact slug match",
+    "Provisioning: provision_bl_client --platform wordpress"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/tools/site_adapters/wordpress.py",
+    "hermes-sandbox/ops/chat-assistant-wordpress.md",
+    "hermes-sandbox/CLAUDE.md"
    ],
    "confidence": "from-docs"
   }
@@ -3081,6 +3252,180 @@
    "label": "Facebook and Instagram Reels/videos behind META_PUBLISH_MODE",
    "sources": [
     "hermes-sandbox/shorts/STUDIO.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-voz",
+   "target": "netcup-nue",
+   "kind": "deployed-on",
+   "label": "docker compose in /opt/voz, outside Coolify",
+   "sources": [
+    "hermes-sandbox/voz/README.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-voz",
+   "target": "hermes-whatsapp-lead-bot",
+   "kind": "calls",
+   "label": "call notes, phone orders, caller memory via /voice/* webhooks",
+   "sources": [
+    "hermes-sandbox/voz/README.md",
+    "hermes-sandbox/scripts/whatsapp-lead-bot"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-voz",
+   "target": "ext-openrouter",
+   "kind": "uses-model",
+   "label": "gpt-oss-120b for the Azure flow; learning-loop model",
+   "sources": [
+    "hermes-sandbox/voz/README.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-voz-learning-loop",
+   "target": "hermes-voz",
+   "kind": "reads",
+   "label": "weekly calls from Dograh (masked)",
+   "sources": [
+    "hermes-sandbox/voz/learning/extraer_semana.py"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-voz-learning-loop",
+   "target": "ext-openrouter",
+   "kind": "uses-model",
+   "label": "tool-less model proposes prompt edits",
+   "sources": [
+    "hermes-sandbox/voz/learning/analizar_semana.py"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-voz-learning-loop",
+   "target": "hermes-topic-general",
+   "kind": "notifies",
+   "label": "numbered lessons",
+   "sources": [
+    "hermes-sandbox/docker/cont-init.d/03-biglobster-config"
+   ],
+   "confidence": "inferred",
+   "note": "Telegram delivery topic not checked; General assumed."
+  },
+  {
+   "source": "hermes-phone-harness",
+   "target": "netcup-nue",
+   "kind": "depends-on",
+   "label": "Tailscale on the host carries adb to the phone",
+   "sources": [
+    "hermes-sandbox/ops/phone.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-agent-explorador",
+   "target": "hermes-phone-harness",
+   "kind": "calls",
+   "label": "phone_exec for mobile-only work",
+   "sources": [
+    "hermes-sandbox/BIGLOBSTER_SETUP.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-incident-watcher",
+   "target": "hermes-phone-harness",
+   "kind": "monitors",
+   "label": "offline, battery, storage",
+   "sources": [
+    "hermes-sandbox/incidents/phone_health.py"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-agent-explorador",
+   "target": "hermes-topic-general",
+   "kind": "notifies",
+   "label": "run report and proposals",
+   "sources": [
+    "hermes-sandbox/BIGLOBSTER_SETUP.md"
+   ],
+   "confidence": "inferred",
+   "note": "Delivery topic not checked."
+  },
+  {
+   "source": "hermes-maintenance-daily-check",
+   "target": "proj-bl-site-package",
+   "kind": "monitors",
+   "label": "biglobster.top pages, links, test lead/order",
+   "sources": [
+    "hermes-sandbox/maintenance/biglobster_daily_check.py"
+   ],
+   "confidence": "inferred"
+  },
+  {
+   "source": "hermes-maintenance-daily-check",
+   "target": "hermes-topic-general",
+   "kind": "notifies",
+   "label": "one Telegram message a day",
+   "sources": [
+    "hermes-sandbox/docker/cont-init.d/03-biglobster-config"
+   ],
+   "confidence": "inferred",
+   "note": "Topic not checked."
+  },
+  {
+   "source": "hermes-agent-website-maintenance",
+   "target": "ext-brevo",
+   "kind": "calls",
+   "label": "customer report e-mails from Hermes SMTP account",
+   "sources": [
+    "hermes-sandbox/CLAUDE.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-model-watch",
+   "target": "ext-openrouter",
+   "kind": "reads",
+   "label": "public model catalog and ZDR endpoint list",
+   "sources": [
+    "hermes-sandbox/ops/model-watch.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-model-watch",
+   "target": "ext-telegram",
+   "kind": "notifies",
+   "label": "weekly changes; silent when none",
+   "sources": [
+    "hermes-sandbox/ops/model-watch.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-wordpress-adapter",
+   "target": "hermes-bl-site-tools",
+   "kind": "depends-on",
+   "label": "bl_site_publish actions in the bl-site result shape",
+   "sources": [
+    "hermes-sandbox/tools/site_adapters/wordpress_publish.py"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-whatsapp-lead-bot",
+   "target": "hermes-wordpress-adapter",
+   "kind": "reads",
+   "label": "knowledge from Hermes /api/bl/knowledge for non-bl-site customers",
+   "sources": [
+    "hermes-sandbox/ops/chat-assistant-wordpress.md"
    ],
    "confidence": "from-docs"
   }

@@ -1,5 +1,5 @@
 {
-  "refreshedAt": "2026-11-30T02:09:26.803Z",
+  "refreshedAt": "2026-12-14T13:21:36.796Z",
   "dirs": {
     "~/.claude/agents": [],
     "~/.claude/skills": [
@@ -74,6 +74,7 @@
       "eval-modelos-gratuitos-dia7",
       "finview-learning-loops-check",
       "fizz-old-volume-check",
+      "flywell-test-ask-ai",
       "hermes-http-cache-semantics-recheck",
       "parte-lunes-19-10",
       "revision-frentes-48h",

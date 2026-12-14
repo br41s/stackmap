@@ -1893,13 +1893,15 @@
     "SSH: PermitRootLogin prohibit-password because Coolify manages the host over root SSH; key has a passphrase and is used through the agent. Differs from the Frankfurt server on purpose",
     "Docker bypasses ufw: docker-user-firewall.service drops Coolify's ports 8000/6001/6002 in the DOCKER-USER chain, so the panel is reached only by SSH tunnel (all three ports, over 127.0.0.1)",
     "Traefik files Coolify does not manage, in /data/coolify/proxy/dynamic/: hermes-webhooks.yaml (hook host to hermes:8644), coolify-webhooks.yaml (deploy host, only /webhooks/, so GitHub can reach Coolify) and www-redirects.yaml (301s)",
-    "Nightly backup-volumes.sh runs here as root (cron) and uploads to Drive; the incident watcher reads the Drive folder"
+    "Nightly backup-volumes.sh runs here as root (cron) and uploads to Drive; the incident watcher reads the Drive folder",
+    "Tailscale on the host (node netcup-hermes) since 2026-12-01: the path Hermes uses to reach the BigLobster Galaxy A07 over adb"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
-    "/Users/brais/VSCODE/hermes-sandbox/ops/README.md"
+    "/Users/brais/VSCODE/hermes-sandbox/ops/README.md",
+    "/Users/brais/VSCODE/memories/decisions/hermes.md"
    ],
    "confidence": "from-docs"
   },
@@ -1914,7 +1916,9 @@
     "Env values live in each Coolify app's env, never in a transcript; secrets are runtime-only where the build does not need them (build-time env becomes a Docker ARG)",
     "Redeploy can start the new container before stopping the old one, which is unsafe for Hermes; Hermes deploys with scripts/deploy.sh (stop, move tag, start; API over SSH, token on stdin)",
     "Coolify backs up databases only: three Postgres to R2 bucket vps-db-backups, 03:00 UTC, 30 days (the incident watcher does not read it)",
-    "Static sites run on Coolify rather than Cloudflare Pages (decision 2026-11-04); they go down with the server, moving them to Pages later is easy"
+    "Static sites run on Coolify rather than Cloudflare Pages (decision 2026-11-04); they go down with the server, moving them to Pages later is easy",
+    "Auto-deploy (2026-12-03/04): pushes only deploy where the br41s-coolify GitHub App sees the repo and the app uses that source (not 'Public GitHub'); the App was given all repos and whatsapp-lead-bot, bl-site-package and grow-shop-landing were switched to it. New apps must be created from that source",
+    "Drift alert (2026-12-04): host cron ops/coolify-apps-snapshot.sh (every 10 min) writes each app's deployed commit into the Hermes volume; hermes-sandbox incidents/app_drift.py compares it with GitHub (auto-deploy apps after a 30-min settle, manual apps after 6 h); Hermes holds no Coolify token"
    ],
    "status": "live",
    "links": [],
@@ -1971,7 +1975,8 @@
    "parent": "coolify",
    "summary": "Chatwoot agent bot (BigLobster and Shoroban lead bots) on Coolify at wa.biglobster.top.",
    "details": [
-    "Moved from Zeabur with hermes-eu on 2026-11-05 (runbook plan); built from hermes-sandbox scripts/whatsapp-lead-bot"
+    "Moved from Zeabur with hermes-eu on 2026-11-05 (runbook plan); built from hermes-sandbox scripts/whatsapp-lead-bot",
+    "Watch path scripts/whatsapp-lead-bot/** (hermes-sandbox is a shared repo); auto-deploy through the GitHub App since 2026-12-04"
    ],
    "status": "live",
    "links": [],
@@ -2009,7 +2014,8 @@
    "summary": "grow-shop-landing (grow-shop.com) and grow-shop-api (api.grow-shop.com) on Coolify since 2026-11-04.",
    "details": [
     "Moved from Zeabur 2026-11-04/05 (decision 2026-11-02 'Done' list; runbook inventory)",
-    "API was Nixpacks-built; landing is static"
+    "API was Nixpacks-built; landing is static",
+    "grow-shop-api (real client's API) switched to manual deploys on 2026-12-04; the landing auto-deploys through the GitHub App"
    ],
    "status": "live",
    "links": [],
@@ -2044,7 +2050,8 @@
    "parent": "coolify",
    "summary": "FlyWell web, fli-service and Postgres on Coolify since 2026-11-04; cron-job.org still triggers the protected webhooks.",
    "details": [
-    "Moved from Zeabur 2026-11-04/05 (decision 2026-11-02 'Done' list; runbook inventory)"
+    "Moved from Zeabur 2026-11-04/05 (decision 2026-11-02 'Done' list; runbook inventory)",
+    "fli-service watch path apps/fli-service/** (2026-12-04)"
    ],
    "status": "live",
    "links": [],
