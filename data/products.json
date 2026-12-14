@@ -1678,23 +1678,6 @@
    "confidence": "from-docs"
   },
   {
-   "id": "ext-opencode-go",
-   "label": "OpenCode Go",
-   "kind": "external",
-   "parent": "layer-external",
-   "summary": "Model subscription endpoint (Bearer key plus x-opencode-session header) used by FlyWell's Ask AI; also the plan behind Brais's code delegation.",
-   "details": [
-    "OpenCode free models answer only inside the OpenCode CLI (403 elsewhere), so FlyWell uses the Go plan."
-   ],
-   "status": "live",
-   "links": [],
-   "sources": [
-    "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
-    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
-   ],
-   "confidence": "from-docs"
-  },
-  {
    "id": "proj-flywell-calendar",
    "label": "When-to-go calendar",
    "kind": "tool",
