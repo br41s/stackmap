@@ -1,8 +1,8 @@
 // node scripts/refresh-plan.mjs [--state-out <path>]
 //
 // Which slices of the map changed since the last refresh (refresh/state.json), and why:
-// commit subjects in their repos, files and folder entries modified since then, Zeabur
-// project/service names added or removed. Prints JSON; reads names, dates and commit subjects
+// commit subjects in their repos, files and folder entries modified since then.
+// Prints JSON; reads names, dates and commit subjects
 // only — never file contents. --state-out writes the state for THIS run (refreshedAt = now)
 // to the given path: the refresh PR commits it, so the next run starts from here.
 import { execFileSync } from "node:child_process";
@@ -60,24 +60,8 @@ function dirChanges(p, before) {
   return { reasons, names };
 }
 
-// "project" and "project/service" names, sorted. null when the CLI is unavailable.
-function zeaburNames() {
-  const table = (args) => run("zeabur", [...args, "-i=false"]).replace(/\x1b\[[0-9;]*m/g, "")
-    .split("\n").map((l) => l.trim().split(/\s+/)).filter((c) => /^[0-9a-f]{24}$/.test(c[0]));
-  try {
-    const names = [];
-    for (const [id, name] of table(["project", "list"])) {
-      names.push(name);
-      for (const [, service] of table(["service", "list", "--project-id", id])) names.push(`${name}/${service}`);
-    }
-    return names.sort();
-  } catch {
-    return null;
-  }
-}
-
 const plan = { since: state.refreshedAt ?? null, now: now.toISOString(), changed: {}, unchanged: [] };
-const next = { refreshedAt: now.toISOString(), dirs: { ...(state.dirs ?? {}) }, zeabur: state.zeabur ?? null };
+const next = { refreshedAt: now.toISOString(), dirs: { ...(state.dirs ?? {}) } };
 
 for (const [name, s] of Object.entries(slices)) {
   if (name.startsWith("_")) continue;
@@ -87,18 +71,7 @@ for (const [name, s] of Object.entries(slices)) {
     reasons.push(...r.reasons);
     next.dirs[d] = r.names;
   }
-  if (s.zeabur) {
-    const names = zeaburNames();
-    if (names && state.zeabur) {
-      const added = names.filter((n) => !state.zeabur.includes(n));
-      const gone = state.zeabur.filter((n) => !names.includes(n));
-      if (added.length) reasons.push(`zeabur: new ${added.join(", ")}`);
-      if (gone.length) reasons.push(`zeabur: gone ${gone.join(", ")}`);
-    }
-    if (names) next.zeabur = names;
-    else reasons.push("zeabur: CLI unavailable — Zeabur not checked");
-  }
-  const real = reasons.filter((r) => !/skipped|not checked/.test(r));
+  const real = reasons.filter((r) => !/skipped/.test(r));
   if (real.length) plan.changed[name] = reasons;
   else plan.unchanged.push(name);
 }

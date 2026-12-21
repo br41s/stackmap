@@ -6,7 +6,7 @@ Accuracy beats coverage: every fact must come from a file you read or a read-onl
 
 The task message gives you: the slice name and its SCOPE, the WORKTREE path, the slice FILE, the
 date of the last refresh, and the CHANGES since then (commit subjects with short SHAs, modified
-files, folder entries added or removed, Zeabur names added or removed).
+files, folder entries added or removed).
 
 ## How
 
@@ -45,8 +45,7 @@ Edge: `{ source, target, kind, label, note?, sources[], confidence }`
 ## Hard rules
 
 - Read-only everywhere except `<WORKTREE>/<FILE>`. Never run rm, mv, git clean, git checkout,
-  git reset, git push, deploy scripts, docker, `zeabur` verbs other than list/get, `zeabur service
-  exec`, ssh, or anything else that changes state. Buzz tools: read-only ones only (never
+  git reset, git push, deploy scripts, docker, `zeabur`, ssh, or anything else that changes state. Buzz tools: read-only ones only (never
   buzz_write, fleet_power, fleet_channel_set, persona_set).
 - Never record secrets: no tokens, passwords, API key values, private keys, cookies, IP
   addresses, emails, phone numbers, chat or thread ids. Env var NAMES are fine. Do not open

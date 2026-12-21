@@ -119,8 +119,7 @@ The map does not watch the stack live. A scheduled Claude task on this Mac
 (`~/.claude/scheduled-tasks/stackmap-weekly-refresh`, Mondays 09:00) keeps it current:
 
 1. `scripts/refresh-plan.mjs` lists the slices whose sources changed since `refresh/state.json`
-   — commits in their repos, modified decision logs and config folders, Zeabur projects and
-   services added or removed (`refresh/slices.json` says what feeds each slice).
+   — commits in their repos, modified decision logs and config folders (`refresh/slices.json` says what feeds each slice).
 2. One subagent per changed slice updates only that `data/<slice>.json`, following
    `refresh/brief.md` (read-only everywhere else, ids kept stable, gone things retired).
 3. `npm run check` + `npm test`, then a PR on `br41s/stackmap` with the map diff
