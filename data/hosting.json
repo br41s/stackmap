@@ -1938,14 +1938,16 @@
    "details": [
     "Coolify app switched 2026-11-05 01:49-01:59 UTC, then moved to main (sha-5b3f28f02); Zeabur's copy was kept suspended as rollback until the account closed",
     "Deploy: scripts/deploy.sh (hermes-sandbox#513): stop, move the image tag, start; a failed ssh is never read as a stopped container",
-    "Ports: webhook 8644 (hook.biglobster.top via Traefik), panel 9119, 8080; volume /opt/data"
+    "Ports: webhook 8644 (hook.biglobster.top via Traefik), panel 9119, 8080; volume /opt/data",
+    "2026-12-16: /api/delegate closed (HERMES_CALLBACK_SECRET left unset, answers 503); boot withholds that secret, GSC_SERVICE_ACCOUNT_B64 and GITHUB_TOKEN/GH_TOKEN from rented tenants; old Zeabur-era copies in /opt/data/.env and profile .env files were removed (per the decision log, not re-checked live)"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
     "/Users/brais/VSCODE/hermes-sandbox/ops/README.md",
-    "/Users/brais/VSCODE/memories/decisions.md"
+    "/Users/brais/VSCODE/memories/decisions.md",
+    "/Users/brais/VSCODE/memories/decisions/hermes.md"
    ],
    "confidence": "from-docs"
   },

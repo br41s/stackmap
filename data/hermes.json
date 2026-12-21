@@ -239,7 +239,9 @@
     "POST /api/bl/rental/provision: HMAC-signed payment-confirmed webhook (see Rental provisioner)",
     "/health and /api/status for probes; fork route makes 'Run now' queue instead of running inside the request",
     "2026-09-06 logout loop: Portal WAF blocked token-endpoint calls with no User-Agent; fixed, with no retry on refresh by design",
-    "Moved to hermes.biglobster.top with the Coolify move 2026-11-05; webhooks (rental provisioning, GitHub) enter at hook.biglobster.top, a Traefik file, to port 8644"
+    "Moved to hermes.biglobster.top with the Coolify move 2026-11-05; webhooks (rental provisioning, GitHub) enter at hook.biglobster.top, a Traefik file, to port 8644",
+    "2026-12-16: /api/delegate closed on purpose: HERMES_CALLBACK_SECRET left unset so it answers 503 to every request (the secret ran any prompt as any profile, with the answer posted to a caller-chosen webhook; no live code calls it). Boot withholds that secret, GSC_SERVICE_ACCOUNT_B64 and GITHUB_TOKEN/GH_TOKEN from rented tenants and strips old copies. The COO delegation edge below describes the old design",
+    "Also serves the customer connect/onboarding pages at /conectar (see bl_connect); the dashboard retires itself when it pins a superseded dependency generation, so connect holds the retirement fence open while a sign-up is active (2026-12-21 hold.py, after three restarts and 502s in one Site Launch sign-up)"
    ],
    "status": "live",
    "links": [
@@ -254,7 +256,9 @@
     "hermes-sandbox/ops/security/cryptominer-incident-2026-06-05.md",
     "memories/decisions/hermes.md",
     "hermes-sandbox/CLAUDE.md",
-    "hermes-sandbox/ops/README.md"
+    "hermes-sandbox/ops/README.md",
+    "hermes-sandbox/hermes_cli/bl_connect/hold.py (commit 69720b02724)",
+    "hermes-sandbox/AGENT_RENTAL_SETUP.md"
    ],
    "confidence": "from-docs"
   },
@@ -355,7 +359,8 @@
     "Blog posts go live immediately (status hardcoded to published) but every PUT snapshots the replaced body (bl-site-package >= 1.8.0, restorable from Blog -> Historial); agents pass author and base_hash",
     "Product sheets save as drafts unless publication is explicit; redirects stay pending unless the match tier is gtin/mpn (gate reads the tier back from the site)",
     "Toolsets are declared per job (restrictive allowlist) so a prompt and its real capabilities cannot drift silently",
-    "2026-11-02 (#507): create_blog_post refuses a new post that states percentages with no source link off the client's own site (links in HTML comments or without a host do not count); prices and catalogue counts are exempt"
+    "2026-11-02 (#507): create_blog_post refuses a new post that states percentages with no source link off the client's own site (links in HTML comments or without a host do not count); prices and catalogue counts are exempt",
+    "2026-12-21: site_context also works on a bl-site (reads the public /api/site/config), so Site Launch reads the site through the tool instead of the shell (918ab864566)"
    ],
    "status": "live",
    "links": [],
@@ -380,14 +385,18 @@
     "Removal is manual: remove each job, then `hermes profile delete <slug>`",
     "BYOK: rented profiles bill their own OpenRouter key; the boot reconciler never overwrites it with ours",
     "--runs-per-week (1-7, default 2, #510) spreads each agent's off-peak slot over that many days from a hashed weekday; Website Maintenance stays daily because its run is the availability check",
-    "2026-11-05: AGENT_RENTAL_SETUP says rental hosting is decided per customer, no default host (#515)"
+    "2026-11-05: AGENT_RENTAL_SETUP says rental hosting is decided per customer, no default host (#515)",
+    "2026-12-21: provision() keeps the stamped config.yaml _config_version so a new rental does not trigger the left-core plugin migrator; rented profiles list the mobile app connector, QQ Bot and Weixin in plugins.disabled (config_pins TENANT_DISABLED_PLUGINS, at provisioning and every boot) (86366d6ff50)",
+    "Tenant boot withholds the delegate callback secret, GSC service account and GitHub token from rented profiles (2026-12-16 decision)"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "hermes-sandbox/AGENT_RENTAL_SETUP.md",
     "hermes-sandbox/scripts/provision_bl_client.py",
-    "hermes-sandbox/hermes_cli/fork_ext/boot_reconcile.py"
+    "hermes-sandbox/hermes_cli/fork_ext/boot_reconcile.py",
+    "hermes-sandbox/hermes_cli/fork_ext/config_pins.py",
+    "memories/decisions/hermes.md"
    ],
    "confidence": "verified"
   },
@@ -1337,13 +1346,19 @@
    "summary": "One-shot rental agents that fill a new client site: Site Launch (copy for five pages after the deterministic setup wizard) or Onboarding Content (migrate an old site).",
    "details": [
     "Run once, 5 minutes after provisioning; mutually exclusive",
-    "Site Launch is the Stripe-checkout product; the setup wizard runs in-process via scripts/bl_site_setup.py before the job is scheduled"
+    "Site Launch is the Stripe-checkout product; the setup wizard runs in-process via scripts/bl_site_setup.py before the job is scheduled",
+    "2026-12-21: the job declares its own toolset (bl_site_publish, image_gen, web, file, todo; no terminal) because the cron default carried no bl_site_publish and a run published nothing (commit 918ab864566)",
+    "guarded_run_job judges Site Launch runs (cron/fork_ext/site_launch_check.py): no page field and no post changed fails the run, a [SILENT] marker around a real report is dropped, and a panel token left in cache/scratch is deleted (0b5948d9d9d, narrowed by 654fc4d7812)",
+    "Starts from the sign-up questionnaire, one question per screen: panel password first (customer-chosen; welcome e-mail and done page no longer show it), then company, sector, site languages and look (five site_style layouts, previews served at /conectar/estilo/<style>.webp). Languages/look go to the first-run /setup; the prompt writes in the site's default language and does not copy an old site in another language",
+    "After provisioning, Hermes best-effort writes the order's agents into the site's service_plan key (Mi servicio in the panel) via POST /api/site/texts; never fails a paid order"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "hermes-sandbox/scripts/provision_bl_client.py",
-    "hermes-sandbox/AGENT_RENTAL_SETUP.md"
+    "hermes-sandbox/AGENT_RENTAL_SETUP.md",
+    "hermes-sandbox/cron/fork_ext/site_launch_check.py",
+    "hermes-sandbox/hermes_cli/bl_connect/service_plan.py"
    ],
    "confidence": "from-docs"
   },
@@ -1730,6 +1745,29 @@
     "hermes-sandbox/tools/site_adapters/wordpress.py",
     "hermes-sandbox/ops/chat-assistant-wordpress.md",
     "hermes-sandbox/CLAUDE.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "hermes-bl-connect",
+   "label": "bl_connect (/conectar onboarding)",
+   "kind": "service",
+   "parent": "hermes-dashboard",
+   "summary": "The customer-facing connect/onboarding pages served by the Hermes dashboard at /conectar: a paid customer follows a signed link, connects their site, answers the Site Launch questionnaire and starts the provisioning.",
+   "details": [
+    "Signed order link (14 days); an expired one can e-mail a fresh link to the order's own address, at most once an hour (POST /conectar/nuevo-enlace)",
+    "Site Launch flow: choose the panel password, then questionnaire (company, sector, languages, look), then 'Poner en marcha' runs setup after the response; Hermes keeps the password for the agents, so the welcome e-mail never carries it (2026-12-21; a password next to a login link sent welcome mails to spam). Sessions from before keep a generated, e-mailed password",
+    "Public paths past the panel gate are listed in the dashboard gate test (/conectar/contrasena added 2026-12-21)",
+    "Customer mail goes out as text plus HTML (tools/maintenance_mail.py): Brevo turned text-only into HTML-only with tracking and Gmail filed every mantenimiento@ mail as spam on 2026-12-21 despite DKIM/SPF/DMARC passing",
+    "Holds the dashboard's retirement fence while a sign-up is active or its setup runs (hold.py)"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "hermes-sandbox/AGENT_RENTAL_SETUP.md",
+    "hermes-sandbox/hermes_cli/bl_connect/routes.py",
+    "hermes-sandbox/hermes_cli/bl_connect/hold.py",
+    "hermes-sandbox/tools/maintenance_mail.py"
    ],
    "confidence": "from-docs"
   }
@@ -3426,6 +3464,37 @@
    "label": "knowledge from Hermes /api/bl/knowledge for non-bl-site customers",
    "sources": [
     "hermes-sandbox/ops/chat-assistant-wordpress.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-bl-connect",
+   "target": "hermes-rental-provisioner",
+   "kind": "calls",
+   "label": "runs provisioning after the customer's sign-up",
+   "sources": [
+    "hermes-sandbox/AGENT_RENTAL_SETUP.md",
+    "hermes-sandbox/hermes_cli/bl_connect/site_launch.py"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "proj-biglobster-connect-link",
+   "target": "hermes-bl-connect",
+   "kind": "routes-to",
+   "label": "signed link opens /conectar",
+   "sources": [
+    "hermes-sandbox/AGENT_RENTAL_SETUP.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "hermes-bl-connect",
+   "target": "ext-brevo",
+   "kind": "notifies",
+   "label": "welcome and notice e-mails (text plus HTML)",
+   "sources": [
+    "hermes-sandbox/tools/maintenance_mail.py"
    ],
    "confidence": "from-docs"
   }

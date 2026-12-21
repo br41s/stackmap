@@ -164,13 +164,16 @@
     "Section 11: gstack lean mode - default skills /office-hours, /review, /qa; web browsing only through /browse, never mcp__claude-in-chrome__*",
     "Section 4 (Subagent Strategy): cheapest model that can do the job, Haiku by default (pass model haiku explicitly on general-purpose), Sonnet only for judgment work; Haiku delegations must be named when announced and listed in the closing recap",
     "Section 12: 'Codebase Reasoning Topology' (4 invariables, ambiguity detection, verification gate)",
-    "Tool names in its hf-hub list (e.g. gethfrows, searchhfdatasets) differ from the real registered names (get_hf_rows, search_hf_datasets)"
+    "Tool names in its hf-hub list (e.g. gethfrows, searchhfdatasets) differ from the real registered names (get_hf_rows, search_hf_datasets)",
+    "Communication rule added 2026-12-19: commands handed to Brais never make him type or paste a secret; the command reads the value itself from where it already lives (server .env, token file) with the variable scoped to that one command, checks key names only, and falls back to `read -rs` only when there is no readable source",
+    "Section 8 (Git workflow) also carries a docs-travel-with-the-change rule: update stale CLAUDE.md/README/docs in the same change and say so in the PR body"
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/.claude/CLAUDE.md",
-    "/Users/brais/VSCODE/ai-infra/hf-hub/src/index.js"
+    "/Users/brais/VSCODE/ai-infra/hf-hub/src/index.js",
+    "/Users/brais/.claude/CLAUDE.md (file mtime 2026-12-19; section 2 Communication, section 8)"
    ],
    "confidence": "verified"
   },
@@ -1188,7 +1191,7 @@
    "label": "Scheduled tasks",
    "kind": "tool",
    "parent": "claude-code",
-   "summary": "Recurring and one-time Claude Code prompts stored as SKILL.md files in ~/.claude/scheduled-tasks and run by the desktop app's scheduler; 17 task folders.",
+   "summary": "Recurring and one-time Claude Code prompts stored as SKILL.md files in ~/.claude/scheduled-tasks and run by the desktop app's scheduler; 18 task folders.",
    "details": [
     "Schedules are held by the scheduler (listed via the scheduled-tasks MCP), not in the SKILL.md files",
     "Two recurring tasks (buzz-retro-diaria daily, stackmap-weekly-refresh Mondays) plus one-time reminders and recheck jobs",
@@ -1196,7 +1199,8 @@
     "parte-lunes-19-10 (one-time, Monday 2026-10-19) added 2026-10-19; enabled state not re-checked this refresh",
     "eval-modelos-gratuitos-dia3 and -dia7 added 2026-11-15 (one-time evals of the OpenCode free-model delegation; reports tasks/delegation-eval-2026-11-15.md and -2026-11-19.md); enabled state and fire times not re-checked this refresh",
     "Added since 2026-11-09: bl-informe-noche and bl-lote-manana (BigLobster growth ops) and eval-modelos-gratuitos-dia14 (day-14 delegation review); folder count 16 from ls on 2026-11-30; enabled state and fire times not checked",
-    "Added since 2026-11-30: flywell-test-ask-ai (one-time reminder); folder count 17 from ls on 2026-12-14; enabled state and fire time not checked"
+    "Added since 2026-11-30: flywell-test-ask-ai (one-time reminder); folder count 17 from ls on 2026-12-14; enabled state and fire time not checked",
+    "Added since 2026-12-14: shoroban-telegram-transition-end (one-time reminder); folder count 18 from ls on 2026-12-21; enabled state and fire time not checked"
    ],
    "status": "live",
    "links": [],
@@ -1207,7 +1211,8 @@
     "/Users/brais/.claude/scheduled-tasks/parte-lunes-19-10/SKILL.md",
     "/Users/brais/.claude/scheduled-tasks/eval-modelos-gratuitos-dia3/SKILL.md",
     "ls /Users/brais/.claude/scheduled-tasks (2026-11-30)",
-    "ls /Users/brais/.claude/scheduled-tasks (2026-12-14)"
+    "ls /Users/brais/.claude/scheduled-tasks (2026-12-14)",
+    "ls /Users/brais/.claude/scheduled-tasks (2026-12-21)"
    ],
    "confidence": "verified"
   },
@@ -1553,6 +1558,26 @@
    "links": [],
    "sources": [
     "/Users/brais/.claude/scheduled-tasks/flywell-test-ask-ai/SKILL.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "id": "cc-sched-shoroban-telegram",
+   "label": "shoroban-telegram-transition-end",
+   "kind": "cron-job",
+   "parent": "cc-scheduled",
+   "summary": "One-time reminder for the end of Shoroban's two-week transition (started 2026-12-16) in which the BigLobster lead bot sent chat handoff alerts to both Telegram and email; tells Brais to confirm email works and then switch Telegram off.",
+   "details": [
+    "Reminder only: its prompt forbids changing any server or Coolify setting and printing any registry value, key or token",
+    "Rule behind it (CEO, 2026-12-11): BigLobster customers get email alerts only, never Telegram",
+    "Suggested follow-up in the prompt: a session in hermes-sandbox removes the telegram field from Shoroban's entry in the lead bot's registry (a Coolify env var of the whatsapp-lead-bot app); Brais pastes the new value and redeploys himself because it holds API keys",
+    "May run one read-only check over ssh in the bot's container reporting only whether Shoroban's entry still has a telegram field and an alertEmail (yes/no, never values)",
+    "Enabled state and fire time not checked this refresh"
+   ],
+   "status": "live",
+   "links": [],
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/shoroban-telegram-transition-end/SKILL.md"
    ],
    "confidence": "from-docs"
   }
@@ -2585,6 +2610,16 @@
    "label": "BigLobster growth ops runbook, human-approved sending",
    "sources": [
     "/Users/brais/.claude/scheduled-tasks/bl-informe-noche/SKILL.md"
+   ],
+   "confidence": "from-docs"
+  },
+  {
+   "source": "cc-sched-shoroban-telegram",
+   "target": "coolify-whatsapp-lead-bot",
+   "kind": "monitors",
+   "label": "reminder to retire Shoroban's Telegram alerts; read-only check only",
+   "sources": [
+    "/Users/brais/.claude/scheduled-tasks/shoroban-telegram-transition-end/SKILL.md"
    ],
    "confidence": "from-docs"
   }
