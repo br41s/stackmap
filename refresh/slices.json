@@ -1,5 +1,5 @@
 {
-  "_doc": "What feeds each slice of the map. Paths: relative to the workspace (parent of stackmap), or ~/… . refresh-plan.mjs reports a slice as changed when a repo has commits since the last refresh, a file or a folder entry was modified since then, or (hosting) the Zeabur project/service names differ. `scope` is what the re-mapping agent owns; it is pasted into its brief.",
+  "_doc": "What feeds each slice of the map. Paths: relative to the workspace (parent of stackmap), or ~/… . refresh-plan.mjs reports a slice as changed when a repo has commits since the last refresh, a file or a folder entry was modified since then. `scope` is what the re-mapping agent owns; it is pasted into its brief.",
   "hermes": {
     "file": "data/hermes.json",
     "repos": ["hermes-sandbox"],
@@ -12,8 +12,7 @@
     "repos": [],
     "files": ["memories/decisions/workspace.md", "memories/decisions/hermes.md", "FinView/docs/deployment.md", "~/.claude/projects/-Users-brais-VSCODE/memory/MEMORY.md"],
     "dirs": [],
-    "zeabur": true,
-    "scope": "Hosting: you own zeabur, zeabur-frankfurt, every zb-* Zeabur project/service/database, vercel*, gcp*, neon*, cloudflare, namecheap, github*, plesk*, supabase, domain-*, and the backup nodes. Live, read-only: `zeabur project list -i=false`, `zeabur service list --project-id <id> -i=false`; never a mutating zeabur verb."
+    "scope": "Hosting: you own netcup*, coolify*, zeabur, zeabur-frankfurt, every zb-* Zeabur project/service/database, vercel*, gcp*, neon*, cloudflare, namecheap, github*, plesk*, supabase, domain-*, and the backup nodes. Zeabur is gone for good (Brais, 2026-12-21): its nodes stay as retired history; never run the zeabur CLI."
   },
   "claude-code": {
     "file": "data/claude-code.json",

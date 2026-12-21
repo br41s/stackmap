@@ -5,7 +5,7 @@
    "label": "Zeabur",
    "kind": "platform",
    "parent": "layer-hosting",
-   "summary": "Former primary PaaS (Kubernetes workloads on one dedicated Frankfurt server). Left in the Zeabur exit: every project moved to Coolify on Netcup by 2026-11-05; the account now lists no projects.",
+   "summary": "Former primary PaaS (Kubernetes workloads on one dedicated Frankfurt server). Left in the Zeabur exit: every project moved to Coolify on Netcup by 2026-11-05. Gone for good (Brais, 2026-12-21).",
    "details": [
     "Retired 2026-11-09: 'zeabur project list -i=false' returns no projects; Hermes was the last service off Zeabur on 2026-11-05 (decision 2026-11-05, 'Hermes on Coolify'), the rest moved 2026-11-04/05. Zeabur was shutting down (decision 2026-10-21); account closure was planned before the next charge (~mid November), actual closure date not recorded",
     "Account plan DEVELOPER (Dev $5/mo) plus one dedicated server (~$21-22/mo): fixed plan, no usage billing, no Project Budget, so no server-side spend cap exists (dashboard check 2026-06-20)",
@@ -1271,7 +1271,7 @@
    "label": "GitHub",
    "kind": "platform",
    "parent": "layer-hosting",
-   "summary": "Source host for every project; also triggers Zeabur, Vercel and Cloud Build deploys and builds Hermes' container image.",
+   "summary": "Source host for every project; also triggers Coolify, Vercel and Cloud Build deploys and builds Hermes' container image.",
    "details": [
     "Account br41s (gh CLI logged in) with 29 repos, mostly private; Zeabur's older deployment records and some docs still use the previous handle braisntext (a rename, inferred)",
     "Org Shambhala-Bangkok owns one public repo, shambhalaBangkok",
@@ -1301,7 +1301,7 @@
    "label": "GitHub Container Registry",
    "kind": "service",
    "parent": "github",
-   "summary": "Registry that holds the Hermes engine image pulled by Zeabur.",
+   "summary": "Registry that holds the Hermes engine image pulled by Coolify.",
    "details": [
     "Image ghcr.io/br41s/hermes-sandbox with tags latest and sha-<9-char commit>; built by .github/workflows/ghcr-publish.yml on every push to main",
     "The package needs the repo added with role Write in 'Manage Actions access'; repo-level workflow permissions are not enough",
@@ -1459,7 +1459,7 @@
    "label": "grow-shop.com",
    "kind": "domain",
    "parent": "namecheap",
-   "summary": "Domain that is itself for sale; its landing page is on Zeabur.",
+   "summary": "Domain that is itself for sale; its landing page is on Coolify (Netcup).",
    "details": [
     "Served by grow-shop-landing on Coolify since 2026-11-04 (was Zeabur); stays registered at Namecheap with A records edited by Brais",
     "Zeabur custom domain on grow-shop-landing; HTTP 200"
@@ -1767,7 +1767,7 @@
    "id": "backup-volumes-host",
    "label": "Host-side volume dump (backup-volumes.sh)",
    "kind": "cron-job",
-   "parent": "zeabur-frankfurt",
+   "parent": "netcup-nue",
    "summary": "Root script on the Netcup host (ported from Frankfurt on 2026-11-05) that dumps the other services' data nightly and uploads it to Google Drive, pruning old stamps.",
    "details": [
     "Dumps: pg_dumpall for the three Postgres (Chatwoot, SocialAgenda, FlyWell), the Chatwoot Redis RDB (SAVE must reply OK), the bl-site-package reference site's SQLite via the online backup API, tars of Chatwoot storage and the site's uploads; every dump size- and gzip-checked",

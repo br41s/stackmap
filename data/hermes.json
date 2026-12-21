@@ -978,7 +978,7 @@
    "id": "backup-volumes-host",
    "label": "Host volume dumps",
    "kind": "tool",
-   "parent": "zeabur-frankfurt",
+   "parent": "netcup-nue",
    "summary": "ops/backup-volumes.sh on the Netcup host (beside Coolify), scheduled nightly at 19:00 host time (Europe/Berlin) by /etc/cron.d/backup-volumes: dumps other services' data and uploads it to Google Drive.",
    "details": [
     "Dumps three Postgres volumes via pg_dumpall (social-agenda, flywell, chatwoot+pgvector), the chatwoot Redis RDB, the BigLobster sentinel SQLite via the online backup API, and idle Chrome/CDP volumes as tars. Since the 2026-11-05 port it also covers Chatwoot's storage and the reference site's data and uploads, which Coolify's R2 backups do not",
