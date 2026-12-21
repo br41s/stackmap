@@ -11,7 +11,8 @@
     "Exception (2026-10-02): customer deploys of bl-site-package put the customer as legal owner under Spanish law; Biglobster is not named on their legal pages.",
     "Company data lives in biglobster/site/_data/site.json (legalName, address, registration); not copied here.",
     "Apps that state this owner in code: FinView (frontend/src/lib/legal.ts), SocialAgenda (social_agenda/legal.py), FlyWell (apps/web/src/lib/legal.ts).",
-    "OpenRouter: since 2026-10-09 FinView, SocialAgenda and ChatMemo each use a dedicated key on Biglobster LLC's OpenRouter account (all sending data_collection=deny)."
+    "OpenRouter: since 2026-10-09 FinView, SocialAgenda and ChatMemo each use a dedicated key on Biglobster LLC's OpenRouter account (all sending data_collection=deny).",
+    "2026-12-15 decisions: Site Launch sold in Spain too, everything through Stripe as merchant of record (supersedes the outside-Spain rule of 2026-12-08)."
    ],
    "status": "live",
    "links": [
@@ -28,7 +29,8 @@
     "/Users/brais/VSCODE/FlyWell/apps/web/src/lib/legal.ts",
     "/Users/brais/VSCODE/FinView/docs/deployment.md",
     "/Users/brais/VSCODE/SocialAgenda/CLAUDE.md",
-    "/Users/brais/VSCODE/chatmemo/CLAUDE.md"
+    "/Users/brais/VSCODE/chatmemo/CLAUDE.md",
+    "/Users/brais/VSCODE/memories/decisions/biglobster.md"
    ],
    "confidence": "verified"
   },
@@ -52,7 +54,8 @@
     "Living World ('Mundo vivo', 2026-11-08): private /living-world page draws the portfolio as a 3D low-poly town (Three.js, lazy-loaded), served by read-only GET /living-world/world on the backend. Phases 0-1 merged (#362-#366): districts, connected roads/sidewalks, SkyTrain, ambient walkers. Phase 4 would swap in glTF kits.",
     "Living World (#379-#383, 2026-11-09..14): 30-day activity window by default; events built from stored data (52-week extremes, volume, splits, shares received, dividend changes, reports, geo and zone alerts, a price move per stored session); day events, all-day events, lit signs on the main tower, plot flash in the event colour, ruins; option contracts kept out of the town. Fix: price sessions stored once per date, isolated from the valuation.",
     "Tests (2026-11): pytest 1810 collected (148 skip without real broker files), 400 frontend vitest.",
-    "Cost/latency work 2026-11-18/19: Cloud Run gen1 pin, startup DDL once per revision, hourly options-agent cron, geo crons at minute :03, Eurex product cache in DB. Living World got more activity events, price sessions and polish (walking, zoom) in later PRs."
+    "Cost/latency work 2026-11-18/19: Cloud Run gen1 pin, startup DDL once per revision, hourly options-agent cron, geo crons at minute :03, Eurex product cache in DB. Living World got more activity events, price sessions and polish (walking, zoom) in later PRs.",
+    "2026-12 (origin/main, #389/#390): dashboard Watchlist tab (Trade Republic style) backed by GET /api/watchlist with best-effort Yahoo quotes and sparklines (quote cache capped at 100 keys, list capped at 200 tickers, tickers validated), sort by added/name/gainers/losers; REN's ISIN now maps to RENE.LS. Tests 1863 backend."
    ],
    "status": "live",
    "links": [
@@ -74,7 +77,8 @@
     "git log since 2026-10-12 in /Users/brais/VSCODE/FinView",
     "FinView/backend/api/living_world.py (origin/main)",
     "git log origin/main in /Users/brais/VSCODE/FinView",
-    "git log 8dec65d (FinView, PR #383)"
+    "git log 8dec65d (FinView, PR #383)",
+    "git show 9a7224a f6af0bc 16107c8 (FinView)"
    ],
    "confidence": "verified"
   },
@@ -92,7 +96,8 @@
     "Vercel holds only BACKEND_URL, AUTH_SECRET, public Turnstile site key and public Stripe price ids; ingestion keys live only in Cloud Run.",
     "Session handling (2026-10): ends the session when a retried request is still 401 (#343); token renewal in the NextAuth jwt callback (#344).",
     "Added 2026-11-08: /living-world page (login required, 'Mundo vivo' in QuickNav, noindex) with a Three.js town engine under src/app/living-world/.",
-    "Living World now shows a 30-day window with day/all-day events, lit signs, plot flash and ruins (PRs #379-#383); engine and model unit-tested under src/app/living-world/."
+    "Living World now shows a 30-day window with day/all-day events, lit signs, plot flash and ruins (PRs #379-#383); engine and model unit-tested under src/app/living-world/.",
+    "2026-12: dashboard gains a Watchlist tab (src/components/Watchlist.tsx) with sort options."
    ],
    "status": "live",
    "links": [
@@ -106,7 +111,8 @@
     "/Users/brais/VSCODE/FinView/docs/deployment.md",
     "/Users/brais/VSCODE/FinView/frontend/next.config.ts",
     "/Users/brais/VSCODE/FinView/CLAUDE.md",
-    "FinView/frontend/src/app/living-world/page.tsx (origin/main)"
+    "FinView/frontend/src/app/living-world/page.tsx (origin/main)",
+    "git show f6af0bc 16107c8 (FinView)"
    ],
    "confidence": "verified"
   },
@@ -127,7 +133,8 @@
     "POST /auth/refresh (2026-10, #344) issues a fresh token to a still-valid session; the NextAuth jwt callback renews it when fewer than 7 days remain. Candidate Cloud Run revisions are named per build, not per commit (#352).",
     "Cloud Run pinned to --execution-environment=gen1 in cloudbuild.yaml (2026-11-18: a manual deploy had left gen2 in the template; gen2 was no faster, PR #387).",
     "Startup DDL runs once per Cloud Run revision (database.ensure_schema stamps K_REVISION in schema_stamp; later cold starts skip ~200 Neon round-trips, ~6.3 s per start measured 2026-11-18; PR #386).",
-    "geo-intel-cycle and geo-intel-audit cron moved to minute :03 on 2026-11-19 (cold starts at :00 took 23-97 s vs 13-17 s at other minutes); options-agent-cycle runs hourly (5 7-22 * * 1-5) since 2026-11-18 to cut Cloud Run and Neon wake-ups."
+    "geo-intel-cycle and geo-intel-audit cron moved to minute :03 on 2026-11-19 (cold starts at :00 took 23-97 s vs 13-17 s at other minutes); options-agent-cycle runs hourly (5 7-22 * * 1-5) since 2026-11-18 to cut Cloud Run and Neon wake-ups.",
+    "2026-12: /api/watchlist (backend/api/watchlist.py, services/watchlist_quotes.py): watch lens plus quotes from Yahoo through the prices fetcher; in-memory quote cache bounded to 100 keys."
    ],
    "status": "live",
    "links": [
@@ -141,7 +148,8 @@
     "/Users/brais/VSCODE/FinView/docs/deployment.md",
     "/Users/brais/VSCODE/FinView/backend/config.py",
     "/Users/brais/VSCODE/FinView/cloudbuild.yaml",
-    "git show 1a5562e and cf5063d in /Users/brais/VSCODE/FinView"
+    "git show 1a5562e and cf5063d in /Users/brais/VSCODE/FinView",
+    "git show 9a7224a (FinView)"
    ],
    "confidence": "verified"
   },
@@ -449,14 +457,16 @@
     "Sources run in parallel threads: Tavily web search (ddgs fallback), Meetup/Eventbrite/Facebook/Instagram links, RSS/HTML feeds; Playwright scraping for hard pages.",
     "LLM via OpenRouter: default nvidia/nemotron-3.5-lightning:free, fallback openai/gpt-oss-120b; every call through llm.complete() with timeouts.",
     "All outbound fetches of uncontrolled URLs go through safe_http.safe_get() (SSRF guard).",
-    "All event text stored in English; datetimes stored as UTC ISO text."
+    "All event text stored in English; datetimes stored as UTC ISO text.",
+    "2026-12 (#99): guard against old one-off events the model re-dated to today: Instagram post date read from the shortcode (events more than 9 months after the post dropped), non-recurring events whose source mentions only past years dropped, prompt tells the model not to move one-off events and to return a recurring flag."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/SocialAgenda/CLAUDE.md",
     "/Users/brais/VSCODE/SocialAgenda/README.md",
-    "/Users/brais/VSCODE/SocialAgenda/social_agenda/feed_agent.py"
+    "/Users/brais/VSCODE/SocialAgenda/social_agenda/feed_agent.py",
+    "git show 43b30f6 (SocialAgenda)"
    ],
    "confidence": "verified"
   },
@@ -508,7 +518,8 @@
     "Monorepo: apps/web, apps/fli-service, packages/{db,shared,normalization,flight-providers,deal-engine,jobs,notifications,config}; ~1009 tests; CI is CircleCI.",
     "Prod sign-up 503 fixed 2026-10-05 (migration 0005 applied).",
     "2026-12-08..09: operator-only hotels watchlist (4-5 star hotels pinned from a city search, daily price-calendar job, Telegram 'Open hotel' alert) on its own 60-call SerpApi pool; Ask AI hotel discovery chat added 2026-12-09.",
-    "2026-12-13..14 (origin/main): profiles gain one-way and multi-city (2-3 flights on one ticket) trips, Economy/Premium Economy cabins and short stays, in-place profile editing; new /calendar 'when to go' page (cheapest deal per departure month); deals workspace layout; light theme by day and dark at night from device time; phone tab bar."
+    "2026-12-13..14 (origin/main): profiles gain one-way and multi-city (2-3 flights on one ticket) trips, Economy/Premium Economy cabins and short stays, in-place profile editing; new /calendar 'when to go' page (cheapest deal per departure month); deals workspace layout; light theme by day and dark at night from device time; phone tab bar.",
+    "2026-12-15..20 (origin/main): profiles are now managed inside the deals workspace (rail with New profile, edit/pause/delete beside the profile; /profiles redirects); hotel Ask AI reports failed search engines (SEARCH_FAILED) and can fall back to Exa; Docker web image copies apps/web nested node_modules (#87)."
    ],
    "status": "live",
    "links": [
@@ -529,7 +540,8 @@
     "/Users/brais/VSCODE/memories/decisions.md",
     "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
     "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)",
-    "git log origin/main FlyWell 2026-12-08..14"
+    "git log origin/main FlyWell 2026-12-08..14",
+    "git show da93169 7282b1d 4da79ca (FlyWell)"
    ],
    "confidence": "verified"
   },
@@ -764,7 +776,8 @@
     "Payments back on Stripe Managed Payments (CEO, 2026-11-14, PRs #845-#849, #853): Stripe/Link is merchant of record, so POST /api/checkout and /api/stripe/webhook returned (removed in #508); card checkout from the agent rental wizard and the BIG landing; only paid sessions count as paid; customer welcome email after payment; Site Launch is sold by invoice, not online. Without STRIPE_SECRET_KEY checkout is 503 and the wizard falls back to email sign-up.",
     "2026-11-26..29: preview.biglobster.top added as a second domain on the same Coolify app, serving only a gated outreach proposal page (PRs #901-#903); SEO orphan-page guards (build fails on orphan posts, date-neighbour links, 24 off-pillar orphans noindexed); continued infographic/content refreshes.",
     "2026-12-08..11: EUR charged net of VAT (Stripe tax_behavior exclusive, business with VAT ID pays net), bank transfer hidden unless BANK_TRANSFER=on, Site Launch not sold in Spain; Chat Assistant becomes BYOK with handoff alerts by email (Brevo) plus Chatwoot, privacy pages say the Telegram ping carries no visitor data; Brevo mail on port 2525 with fast timeout; contact test mode for the daily check.",
-    "2026-12-13..14: agents copy says rented agents also work on the customer's own WordPress; self-serve WordPress connect link in the welcome email (see proj-biglobster-connect-link); every subscription agent counts toward the free website offer."
+    "2026-12-13..14: agents copy says rented agents also work on the customer's own WordPress; self-serve WordPress connect link in the welcome email (see proj-biglobster-connect-link); every subscription agent counts toward the free website offer.",
+    "2026-12-15..20: site reorganised around the agents (agents hub, menu Agents/Pricing/What we do/AI lessons/Blog/FAQ/Contact; Apps moved to footer), 2-step rental wizard, cart kept in localStorage key bl-cart with a top-bar dropdown shared by the wizard, /big and the free-website landings, card checkouts ask billing country and 'buying as a business' (company, EU VAT number) and pre-create the Stripe Customer with them (fixes Link charging VAT by IP); Site Launch welcome email links the user guide PDF (ES guia-uso.pdf, EN user-guide.pdf), rebuilt daily from bl-site-package by a workflow. Decisions 2026-12-15: Site Launch self-serve (pool of 3 free instances, cap 10 on the Netcup server, sold in Spain too through Stripe, daily backup keeping 3) and Site Launch always bundled with Website Maintenance (EUR 499 + 79/month or 790/year), superseding the outside-Spain rule."
    ],
    "status": "live",
    "links": [
@@ -788,7 +801,8 @@
     "/Users/brais/VSCODE/biglobster/OPS.md (origin/main)",
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
     "git show 1611bb61 (biglobster)",
-    "git log origin/main biglobster 2026-12-04..14"
+    "git log origin/main biglobster 2026-12-04..14",
+    "git show 1ec56d4c 3c377f15 10af937e 709f2655 c3d82a23 5913792a (biglobster)"
    ],
    "confidence": "verified"
   },
@@ -833,7 +847,8 @@
     "Legal identity (Biglobster LLC) and company data in site/_data/site.json.",
     "site/apps.html and en/apps.html still link agenda.experiencianatural.com for Social Agenda (detached 2026-10-03).",
     "Agent pages carry a YouTube video block fed by site/_data/videosAgentes.json (PR #698); episode videos for Content Gap Hunter added; English BIG landing and video links on /big.html.",
-    "Pay-by-card in the agent rental wizard and on the BIG landing; legal pages (terms, refunds, privacy) updated for Stripe/Link checkout; SEO and content-refresh PRs continue (#843-#856)."
+    "Pay-by-card in the agent rental wizard and on the BIG landing; legal pages (terms, refunds, privacy) updated for Stripe/Link checkout; SEO and content-refresh PRs continue (#843-#856).",
+    "2026-12: new agents hub pages, agentCatalog.js reads prices from src/products.js; cart (web/cart.js, bl-cart in localStorage, named in privacy pages and cookie notice); web/landing.js and web/oferta.js share it; user guide PDFs web/guia-uso.pdf and web/user-guide.pdf are generated by .github/workflows/user-guides.yml."
    ],
    "status": "live",
    "links": [
@@ -846,7 +861,8 @@
     "/Users/brais/VSCODE/biglobster/CLAUDE.md",
     "/Users/brais/VSCODE/biglobster/site/en/apps.html",
     "/Users/brais/VSCODE/biglobster/site/_data/site.json",
-    "git show f9b46d0 in /Users/brais/VSCODE/biglobster"
+    "git show f9b46d0 in /Users/brais/VSCODE/biglobster",
+    "git show 1ec56d4c 10af937e c3d82a23 (biglobster)"
    ],
    "confidence": "verified"
   },
@@ -943,7 +959,8 @@
     "Package v1.30.1 (package.json): opt-in card payment through MONEI's hosted page (#139, 1.30.0; needs MONEI_API_KEY and an https site_url, otherwise unchanged); catalogue hero line derived from payment and shipping config (#140).",
     "Package v1.31.2 (package.json): #141 checkout asks a delivery address with suggestions from CartoCiudad (IGN) via own GET /api/address/suggest, and the postal code picks the shipping zone (web/postal-region.js); #142 scroll reveal never hides main; #143 a product without a page redirects (302) to its category page, else /productos/.",
     "Package v1.37.1 (origin/main, 2026-12-14). 1.32-1.36 (2026-12-06..11): multi-language sites (default language at the root, others under /<code>/, legal pages in German and English with the Spanish text binding), five layouts, panel agent writes every site language, opt-in Basic Auth access gate (SITE_ACCESS_USER/PASSWORD), seeded demo instance, authenticated maintenance test mode for contact and orders, SMTP connect timeout 10 s.",
-    "2026-12-12: v1.37.0 agent manifest endpoint (phase 0 of platform-agnostic agents); 1.36.4/1.36.5 knowledge search ranks whole words and plurals above substrings and matches categories without accents; 1.36.3 chat docs: handoff alerts by email plus Chatwoot app, customer's own OpenRouter key."
+    "2026-12-12: v1.37.0 agent manifest endpoint (phase 0 of platform-agnostic agents); 1.36.4/1.36.5 knowledge search ranks whole words and plurals above substrings and matches categories without accents; 1.36.3 chat docs: handoff alerts by email plus Chatwoot app, customer's own OpenRouter key.",
+    "Package v1.47.0 (origin/main, 2026-12-20): 1.42 mail falls back to the pool's SMTP relay (RELAY_SMTP_*) with own sender and Reply-To, but mail addressed to visitors needs the client's own SMTP; 1.43 business rules written in the panel and served as business_rules by /api/knowledge; 1.44 price_eur_net per product; panel shows whether mail is relayed; 1.45-1.46 panel notices from BigLobster's automation (POST /api/site/notices); 1.47 service_plan key written by Hermes drives 'Mi servicio'; FAL image-model block removed. English USER-GUIDE.md kept in step with INSTRUCCIONES-CLIENTE.md by a test and CI check; the client chooses the panel password at sign-up."
    ],
    "status": "live",
    "links": [
@@ -967,7 +984,8 @@
     "git show 95b5cca (bl-site-package)",
     "/Users/brais/VSCODE/bl-site-package/package.json (origin/main)",
     "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)",
-    "git log origin/main bl-site-package 2026-12-06..14"
+    "git log origin/main bl-site-package 2026-12-06..14",
+    "git show 2c11a3b f7aad75 da4194c 1ae7da2 034980f d5643bf 4131211 f773a38 13c29e8 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -985,7 +1003,8 @@
     "POST /api/reservations accepts payment_method 'card' (redirect to MONEI); POST /api/monei/callback verifies MONEI-Signature (HMAC-SHA256 over the raw body), checks payment id, amount and currency, idempotent through paid_at; reservation emails in src/mail/reservation-mails.js.",
     "GET /api/address/suggest?q= proxies CartoCiudad (src/api/address.js) so the browser never calls a third party; the address is stored on the reservation and reaches owner/customer emails and the panel order card. Unknown/hidden product URLs 302 to their category (4edcbbb).",
     "GET /api/agent/v1/manifest (Bearer panel auth, src/api/agent.js, v1.37.0): contract version, live languages, which pages are real, catalogue and fixed capabilities (revisions, translations, buy buttons, test mode, publish modes) for platform adapters; booleans and labels only.",
-    "Blog API reports each post's public URL (#157). Opt-in site Basic Auth gate leaves /api/* and the panel outside it except POST /api/setup/complete. Maintenance test mode: test:true with the panel JWT validates and mails only the owner with a TEST: subject, writes nothing."
+    "Blog API reports each post's public URL (#157). Opt-in site Basic Auth gate leaves /api/* and the panel outside it except POST /api/setup/complete. Maintenance test mode: test:true with the panel JWT validates and mails only the owner with a TEST: subject, writes nothing.",
+    "2026-12: mailer falls back to RELAY_SMTP_* only while the client's own SMTP is incomplete (canMailVisitors gate keeps contact copies and order confirmations off the relay); /api/site/status reports smtp_relayed; POST /api/site/notices (panel token, src/api/notices.js) upserts one notice per key, dismissed ones stay dismissed unless content changes; service_plan key (src/service-plan.js, panel-only) written by Hermes; /api/knowledge serves business_rules and price_eur_net."
    ],
    "status": "live",
    "links": [],
@@ -997,7 +1016,8 @@
     "git show 49b4c72 and 8301f90 in /Users/brais/VSCODE/bl-site-package",
     "git show 95b5cca (bl-site-package)",
     "/Users/brais/VSCODE/bl-site-package/src/api/agent.js (origin/main)",
-    "git show d07ea36 ef5aa8f 44dc947 (bl-site-package)"
+    "git show d07ea36 ef5aa8f 44dc947 (bl-site-package)",
+    "git show 2c11a3b f7aad75 da4194c 1ae7da2 d5643bf 4131211 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -1029,7 +1049,8 @@
    "details": [
     "Chat route rate-limited to protect the customer's BYOK credit; agents can publish posts and product sheets directly (no review gate).",
     "Default model is paid openai/gpt-oss-120b since 2026-10-09 (was free gpt-oss-20b); free models are a fallback on 429/402. Model is chosen in the panel (ai_model row); CONTENT_AGENT_MODEL is not read.",
-    "Panel agent writes every site language (1.34, #152); Chat docs (1.36.3) say the customer's own OpenRouter key is used and handoff alerts go by email plus the Chatwoot app."
+    "Panel agent writes every site language (1.34, #152); Chat docs (1.36.3) say the customer's own OpenRouter key is used and handoff alerts go by email plus the Chatwoot app.",
+    "1.43-1.44: the client's business rules (what it sells, orders, payment, handoff, what is never promised) are served in /api/knowledge, and products carry price_eur_net so the chat and phone agent quote ex-VAT to companies."
    ],
    "status": "live",
    "links": [],
@@ -1038,7 +1059,8 @@
     "/Users/brais/VSCODE/bl-site-package/README.md",
     "/Users/brais/VSCODE/bl-site-package/src/api/chat.js",
     "/Users/brais/VSCODE/memories/decisions/bl-site-package.md",
-    "git show 4de9849 bef50ca (bl-site-package)"
+    "git show 4de9849 bef50ca (bl-site-package)",
+    "git show da4194c 1ae7da2 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -1086,7 +1108,8 @@
     "Two entries today: blcliente (reference, host coolify, manual driver, cliente.biglobster.top) and shoroban-prod (production, Plesk Passenger, manual driver). shoroban.com was not deployed as of 2026-11-05.",
     "Continuous checking is done by the Hermes maintenance agent with per-profile credentials; rollout-log.jsonl records first-seen versions.",
     "Shoroban staging retired 2026-09-19; validation is the shared unconfigured instance.",
-    "fleet-check counts the access gate's 401 as up, not down (#159, 2026-12-11)."
+    "fleet-check counts the access gate's 401 as up, not down (#159, 2026-12-11).",
+    "fleet-check now sends the canary's automation key (FLEET_AUTOMATION_KEY_BLCLIENTE, like Shoroban's) because the canary panel login has Turnstile; v1.45.0 rollout logged."
    ],
    "status": "live",
    "links": [],
@@ -1096,7 +1119,8 @@
     "/Users/brais/VSCODE/memories/decisions/bl-site-package.md",
     "/Users/brais/VSCODE/bl-site-package/fleet/manifest.json (origin/main)",
     "/Users/brais/VSCODE/memories/decisions/workspace.md",
-    "git show dc8a2f2 (bl-site-package)"
+    "git show dc8a2f2 (bl-site-package)",
+    "git show dbee675 (bl-site-package)"
    ],
    "confidence": "verified"
   },
@@ -1195,13 +1219,15 @@
    "summary": "Single index.html (inline CSS/JS, no build) selling the domain with an offer form.",
    "details": [
     "Form posts to grow-shop-api /api/submit-offer; Cloudflare Turnstile widget on the form.",
-    "Offer form now posts to api.grow-shop.com; opens in Spanish with ?lang=es (2026-11)."
+    "Offer form now posts to api.grow-shop.com; opens in Spanish with ?lang=es (2026-11).",
+    "2026-12 (#10, #11): leaf-themed design in index.html: intro leaf gust, leaf-curtain in-page navigation, per-section scroll effects; reduced-motion users get a static page. Still one file, no build."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/grow-shop/grow-shop-landing/claude.md",
-    "/Users/brais/VSCODE/grow-shop/grow-shop-landing/index.html"
+    "/Users/brais/VSCODE/grow-shop/grow-shop-landing/index.html",
+    "git show 6b2f759 0a26779 (grow-shop-landing)"
    ],
    "confidence": "verified"
   },
@@ -1650,13 +1676,15 @@
    "summary": "Chat on /hotels: SearXNG searches first, an OpenCode Go model (deepseek-v4.1-flash by default, HOTEL_CHAT_MODEL overrides) reads numbered results and suggests hotels with real links; Check & pin sends one to the watchlist.",
    "details": [
     "Grounding in code: suggestions without a valid source number are dropped (max 6). Provider failures answer 503 with distinct codes, never 502/504.",
-    "Optional: without OPENCODE_API_KEY and SEARXNG_URL it answers 503 NOT_CONFIGURED. Chatting costs no SerpApi call. The Go quota is shared with the operator's code delegation."
+    "Optional: without OPENCODE_API_KEY and SEARXNG_URL it answers 503 NOT_CONFIGURED. Chatting costs no SerpApi call. The Go quota is shared with the operator's code delegation.",
+    "2026-12: when SearXNG fails or returns fewer than 3 hits, an optional Exa search (EXA_API_KEY, billed per search) is used; if every engine fails it answers SEARCH_FAILED naming the engines instead of 'found nothing' (#86)."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
-    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)",
+    "git show 7282b1d (FlyWell)"
    ],
    "confidence": "from-docs"
   },
@@ -1667,13 +1695,15 @@
    "parent": "proj-flywell",
    "summary": "Self-hosted SearXNG instance with no public domain, reached over the internal network through SEARXNG_URL; feeds Ask AI.",
    "details": [
-    "Needs search.formats [html, json] and a server.secret_key. Docs say it is deployed on Coolify; which Coolify project was not checked."
+    "Needs search.formats [html, json] and a server.secret_key. Docs say it is deployed on Coolify; which Coolify project was not checked.",
+    "SearXNG answers 200 with no results when every upstream engine fails; the hotel route now detects that and names the failed engines."
    ],
    "status": "live",
    "links": [],
    "sources": [
     "/Users/brais/VSCODE/FlyWell/docs/00-open-questions.md (origin/main)",
-    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)"
+    "/Users/brais/VSCODE/FlyWell/docs/operations.md (origin/main)",
+    "git show 7282b1d (FlyWell)"
    ],
    "confidence": "from-docs"
   },
@@ -3075,6 +3105,16 @@
     "/Users/brais/VSCODE/bl-site-package/docs/platform-agnostic-agents.md (origin/main)"
    ],
    "confidence": "inferred"
+  },
+  {
+   "source": "proj-flywell-hotel-chat",
+   "target": "ext-exa",
+   "kind": "calls",
+   "label": "optional fallback web search when SearXNG fails or finds fewer than 3 hits (EXA_API_KEY)",
+   "sources": [
+    "git show 7282b1d (FlyWell)"
+   ],
+   "confidence": "verified"
   }
  ]
 }
